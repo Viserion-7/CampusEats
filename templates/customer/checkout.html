@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout | CampusEats{% endblock %}
+
+{% block content %}
+
+<h1>Checkout</h1>
+
+<p>Confirm your payment method.</p>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    <label for="payment_method">Payment Method</label>
+
+    <select name="payment_method"
+            id="payment_method"
+            required>
+
+        <option value="">Select payment method</option>
+
+        <option value="CASH">Cash at Counter</option>
+
+        <option value="UPI_COUNTER">UPI at Counter</option>
+
+    </select>
+
+    <p>
+        Payment will be recorded as pending until
+        the restaurant verifies it.
+    </p>
+
+    <button type="submit">Place Order</button>
+
+</form>
+
+{% endblock %}

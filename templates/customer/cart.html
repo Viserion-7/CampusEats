@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}My Cart | CampusEats{% endblock %}
+
+{% block content %}
+
+<h1>Shopping Cart</h1>
+
+{% for entry in items %}
+
+    <div class="cart-item">
+
+        <h3>{{ entry.item.name }}</h3>
+
+        <p>Price: ₹{{ entry.item.price }}</p>
+
+        <p>Subtotal: ₹{{ entry.subtotal }}</p>
+
+        <form method="post"
+              action="{% url 'update_cart' entry.item.id %}">
+
+            {% csrf_token %}
+
+            <input type="number"
+                   name="quantity"
+                   value="{{ entry.quantity }}"
+                   min="0"
+                   max="20">
+
+            <button type="submit">Update</button>
+
+        </form>
+
+    </div>
+
+{% empty %}
+
+    <p>Your cart is empty.</p>
+
+{% endfor %}
+
+<h2>Total: ₹{{ total }}</h2>
+
+{% if items %}
+
+    <a href="{% url 'checkout' %}">
+        <button>Proceed to Checkout</button>
+    </a>
+
+    <form method="post" action="{% url 'clear_cart' %}">
+        {% csrf_token %}
+        <button type="submit">Clear Cart</button>
+    </form>
+
+{% endif %}
+
+<a href="{% url 'restaurant_list' %}">
+    Continue Shopping
+</a>
+
+{% endblock %}

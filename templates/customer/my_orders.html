@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders | CampusEats{% endblock %}
+
+{% block content %}
+
+<h1>My Orders</h1>
+
+{% for order in orders %}
+
+    <div class="order-card">
+
+        <h3>Order #{{ order.id }}</h3>
+
+        <p>{{ order.restaurant.name }}</p>
+
+        <p>Amount: ₹{{ order.total_amount }}</p>
+
+        <p>Status: {{ order.get_status_display }}</p>
+
+        <p>Pickup Token: {{ order.pickup_token }}</p>
+
+        <p>{{ order.created_at }}</p>
+
+    </div>
+
+{% empty %}
+
+    <p>You haven't placed any orders yet.</p>
+
+{% endfor %}
+
+<a href="{% url 'restaurant_list' %}">
+    Order More Food
+</a>
+
+{% endblock %}

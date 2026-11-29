@@ -59,3 +59,54 @@ button:hover {
 a {
     color: #862039;
 }
+
+.restaurant-grid,
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.restaurant-card,
+.menu-card,
+.cart-item,
+.order-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.menu-card img {
+    max-width: 100%;
+    height: 140px;
+    object-fit: cover;
+}
+
+.pickup-token {
+    font-size: 32px;
+    font-weight: bold;
+    letter-spacing: 5px;
+    color: #862039;
+    padding: 20px;
+    border: 2px dashed #862039;
+    display: inline-block;
+    margin: 15px 0;
+}
+
+.message {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    background: #eee;
+}
+
+.message.success {
+    background: #e1f4e8;
+}
+
+.message.error {
+    background: #fce4e4;
+}

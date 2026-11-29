@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Restaurants | CampusEats{% endblock %}
+
+{% block content %}
+
+<h1>Campus Restaurants</h1>
+
+<p>Choose an outlet to explore its menu.</p>
+
+<div class="restaurant-grid">
+
+    {% for restaurant in restaurants %}
+
+        <div class="restaurant-card">
+
+            <h2>{{ restaurant.name }}</h2>
+
+            <p>{{ restaurant.description }}</p>
+
+            <p>{{ restaurant.location }}</p>
+
+            <a href="{% url 'restaurant_menu' restaurant.id %}">
+                Explore Menu
+            </a>
+
+        </div>
+
+    {% empty %}
+
+        <p>No restaurants are currently available.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,145 @@
+from decimal import Decimal
+
+from django.db import transaction
+from django.core.exceptions import ValidationError
+
+from accounts.models import User
+from menu.models import MenuItem
+from restaurants.models import Restaurant
+from inventory.models import Inventory, InventoryMovement
+
+from .models import Order, OrderItem, OrderStatusHistory
+from payments.models import Payment
+
+
+@transaction.atomic
+def create_order(customer, cart, payment_method):
+
+    if customer.role != User.Role.CUSTOMER:
+        raise ValidationError("Only customers can place orders.")
+
+    if not cart:
+        raise ValidationError("Your cart is empty.")
+
+    item_ids = list(cart.keys())
+
+    # Lock menu records while validating the order.
+    menu_items = list(
+        MenuItem.objects.select_for_update()
+        .filter(
+            id__in=item_ids,
+            is_available=True,
+            restaurant__is_active=True
+        )
+        .select_related('restaurant')
+    )
+
+    if len(menu_items) != len(set(item_ids)):
+        raise ValidationError(
+            "Some products are no longer available."
+        )
+
+    restaurants = {
+        item.restaurant_id for item in menu_items
+    }
+
+    if len(restaurants) != 1:
+        raise ValidationError(
+            "An order can contain products from only one outlet."
+        )
+
+    restaurant = menu_items[0].restaurant
+
+    total = Decimal('0.00')
+    order_lines = []
+
+    # Validate all quantities and inventory before creating the order.
+    for item in menu_items:
+
+        try:
+            quantity = int(cart[str(item.id)])
+        except (ValueError, TypeError, KeyError):
+            raise ValidationError("Invalid cart quantity.")
+
+        if quantity < 1 or quantity > 20:
+            raise ValidationError("Invalid product quantity.")
+
+        inventory = Inventory.objects.select_for_update().filter(
+            menu_item=item
+        ).first()
+
+        if inventory and inventory.quantity < quantity:
+            raise ValidationError(
+                f"Insufficient stock for {item.name}."
+            )
+
+        line_total = item.price * quantity
+        total += line_total
+
+        order_lines.append({
+            'item': item,
+            'quantity': quantity,
+            'inventory': inventory,
+            'line_total': line_total
+        })
+
+    # Create the main transaction.
+    order = Order.objects.create(
+        customer=customer,
+        restaurant=restaurant,
+        total_amount=total
+    )
+
+    # Create order item snapshots.
+    for line in order_lines:
+
+        item = line['item']
+        quantity = line['quantity']
+
+        OrderItem.objects.create(
+            order=order,
+            menu_item=item,
+            item_name=item.name,
+            quantity=quantity,
+            unit_price=item.price,
+            line_total=line['line_total']
+        )
+
+        # Deduct tracked stock atomically.
+        inventory = line['inventory']
+
+        if inventory:
+
+            inventory.quantity -= quantity
+            inventory.save(update_fields=[
+                'quantity',
+                'updated_at'
+            ])
+
+            InventoryMovement.objects.create(
+                menu_item=item,
+                movement_type=InventoryMovement.MovementType.ORDER,
+                quantity_change=-quantity,
+                balance_after=inventory.quantity,
+                order=order,
+                changed_by=customer,
+                note=f"Stock consumed for Order #{order.id}"
+            )
+
+    # Record the initial order status.
+    OrderStatusHistory.objects.create(
+        order=order,
+        status=Order.Status.PENDING,
+        changed_by=customer,
+        note="Order placed by customer."
+    )
+
+    # Create payment record.
+    Payment.objects.create(
+        order=order,
+        amount=total,
+        method=payment_method,
+        status=Payment.Status.PENDING
+    )
+
+    return order

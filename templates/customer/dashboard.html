@@ -1,11 +1,19 @@
 {% extends 'base.html' %}
 
+{% block title %}Customer Dashboard | CampusEats{% endblock %}
+
 {% block content %}
 
-<h1>Student Dashboard</h1>
+<h1>Welcome to CampusEats!</h1>
 
-<p>Welcome to CampusEats!</p>
+<p>Order your favourite food from campus outlets.</p>
 
-<p>Browse campus restaurants and place your orders.</p>
+<a href="{% url 'restaurant_list' %}">
+    <button>Explore Restaurants</button>
+</a>
+
+<a href="{% url 'my_orders' %}">
+    <button>My Orders</button>
+</a>
 
 {% endblock %}
