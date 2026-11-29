@@ -1,0 +1,81 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Manage Menu | CampusEats{% endblock %}
+
+{% block content %}
+
+<div class="manager-menu-page">
+
+    <section class="manager-welcome">
+
+        <div>
+            <span class="eyebrow">RESTAURANT OPERATIONS</span>
+            <h1>Manage Menu</h1>
+            <p>{{ restaurant.name }} · Manage item availability</p>
+        </div>
+
+        <a href="{% url 'restaurant_dashboard' %}" class="button">
+            Back to Dashboard
+        </a>
+    </section>
+
+    <div class="manager-menu-grid">
+
+        {% for item in menu_items %}
+            <div class="manager-menu-card">
+
+                <div class="manager-menu-info">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}"
+                             alt="{{ item.name }}"
+                             class="manager-menu-image">
+                    {% else %}
+                        <div class="manager-menu-placeholder">Food</div>
+                    {% endif %}
+
+                    <div class="manager-menu-details">
+                        <h3>{{ item.name }}</h3>
+                        <p>{{ item.category.name|default:"Uncategorised" }}</p>
+                        <strong>₹{{ item.price }}</strong>
+                    </div>
+                </div>
+
+                <div class="manager-menu-footer">
+
+                    {% if item.is_available %}
+                        <span class="manager-availability available">
+                            Available
+                        </span>
+                    {% else %}
+                        <span class="manager-availability unavailable">
+                            Out of Stock
+                        </span>
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{% url 'toggle_item_availability' item.id %}">
+                        {% csrf_token %}
+
+                        {% if item.is_available %}
+                            <button type="submit" class="manager-toggle-btn mark-unavailable">
+                                Mark Out of Stock
+                            </button>
+                        {% else %}
+                            <button type="submit" class="manager-toggle-btn mark-available">
+                                Mark Available
+                            </button>
+                        {% endif %}
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+            <p>No menu items found for this outlet.</p>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}

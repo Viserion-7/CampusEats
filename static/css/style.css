@@ -2665,3 +2665,136 @@ tr:last-child td {
         flex-direction: column;
     }
 }
+
+
+/* MANAGER MENU MANAGEMENT */
+
+.manager-menu-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 0 45px;
+}
+
+.manager-menu-heading {
+    margin-bottom: 25px;
+}
+
+.manager-menu-eyebrow {
+    color: #800000;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.manager-menu-heading h1 {
+    font-size: 30px;
+    margin: 6px 0;
+}
+
+.manager-menu-heading p:last-child {
+    color: #777;
+}
+
+.manager-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.manager-menu-card {
+    background: #fff;
+    border: 1px solid #e8e5e2;
+    border-radius: 13px;
+    padding: 20px;
+}
+
+.manager-menu-info {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.manager-menu-image,
+.manager-menu-placeholder {
+    width: 95px;
+    height: 95px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.manager-menu-placeholder {
+    display: grid;
+    place-items: center;
+    background: #f5f0ed;
+    color: #800000;
+}
+
+.manager-menu-details h3 {
+    margin: 0 0 5px;
+    font-size: 17px;
+}
+
+.manager-menu-details p {
+    color: #888;
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.manager-menu-details strong {
+    color: #800000;
+    font-size: 16px;
+}
+
+.manager-menu-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid #eee;
+    margin-top: 17px;
+    padding-top: 15px;
+}
+
+.manager-availability {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 11px;
+    border-radius: 20px;
+}
+
+.manager-availability.available {
+    background: #e5f4eb;
+    color: #287747;
+}
+
+.manager-availability.unavailable {
+    background: #fbe9e9;
+    color: #a33;
+}
+
+.manager-toggle-btn {
+    border: none;
+    border-radius: 7px;
+    padding: 10px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mark-unavailable {
+    background: #fbe9e9;
+    color: #a33;
+}
+
+.mark-available {
+    background: #800000;
+    color: #fff;
+}
+
+@media (max-width: 700px) {
+    .manager-menu-grid {
+        grid-template-columns: 1fr;
+    }
+}

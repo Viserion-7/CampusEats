@@ -7,7 +7,6 @@
 
 <div class="manager-dashboard">
 
-    <!-- Welcome section -->
     <section class="manager-welcome">
         <div>
             <span class="eyebrow">RESTAURANT MANAGEMENT</span>
@@ -15,9 +14,17 @@
             <p>Monitor your outlet's orders, sales and inventory.</p>
         </div>
 
+    <div class="manager-welcome-actions">
         <a href="{% url 'manager_order_queue' %}" class="button">
-            Manage Orders →
+            Manage Orders
         </a>
+
+        <a href="{% url 'manager_menu' %}" class="button">
+            Manage Menu
+        </a>
+    </div>
+
+        
     </section>
 
     <!-- Order overview -->
