@@ -47,36 +47,148 @@
     </div>
 
     <div class="card">
+        <h2>Payment Summary Today</h2>
+
+        <div class="dashboard-grid">
+
+            <div class="card">
+                <h3>Verified Payments</h3>
+                <h2>{{ payment_stats.paid_count|default:0 }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Pending Payments</h3>
+                <h2>{{ payment_stats.pending_count|default:0 }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Failed Payments</h3>
+                <h2>{{ payment_stats.failed_count|default:0 }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Refunded Payments</h3>
+                <h2>{{ payment_stats.refunded_count|default:0 }}</h2>
+            </div>
+
+        </div>
+
+        <h3>Payment Amounts</h3>
+        <p>
+            Verified amount:
+            <strong>₹{{ payment_stats.verified_amount|default:0 }}</strong>
+        </p>
+
+        <p>
+            Pending amount:
+            <strong>₹{{ payment_stats.pending_amount|default:0 }}</strong>
+        </p>
+
+        <p>
+            Refunded amount:
+            <strong>₹{{ payment_stats.refunded_amount|default:0 }}</strong>
+        </p>
+
+        <h3>Payment Method Breakdown</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Payment Method</th>
+                    <th>Transactions</th>
+                    <th>Verified Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for method in payment_methods %}
+                <tr>
+                    <td>{{ method.method }}</td>
+                    <td>{{ method.payment_count }}</td>
+                    <td>₹{{ method.verified_amount|default:0 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">No payment records today.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Peak-Hour Demand Analysis</h2>
+        <p>Top five busiest hours across all outlets (last 7 days)</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Hour (IST)</th>
+                    <th>Orders Placed</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for slot in peak_hours %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ slot.hour|date:"H:i" }}</td>
+                    <td>{{ slot.order_count }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">
+                        No order data available for the last 7 days.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+
+    <div class="card">
         <h2>Outlet-wise Performance</h2>
+        <p>Daily operational and financial overview</p>
 
         <table>
             <thead>
                 <tr>
                     <th>Outlet</th>
-                    <th>Orders</th>
+                    <th>Total Orders</th>
                     <th>Completed</th>
+                    <th>Pending</th>
+                    <th>Rejected</th>
                     <th>Completed Order Value</th>
+                    <th>Average Order Value</th>
                 </tr>
             </thead>
 
             <tbody>
                 {% for outlet in outlet_stats %}
                 <tr>
-                    <td>{{ outlet.restaurant__name }}</td>
+                    <td>{{ outlet.name }}</td>
                     <td>{{ outlet.total_orders }}</td>
                     <td>{{ outlet.completed_orders }}</td>
+                    <td>{{ outlet.pending_orders }}</td>
+                    <td>{{ outlet.rejected_orders }}</td>
                     <td>
-                        ₹{{ outlet.completed_order_value|default:0 }}
+                        ₹{{ outlet.completed_order_value|floatformat:2 }}
+                    </td>
+                    <td>
+                        ₹{{ outlet.average_order_value|floatformat:2 }}
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4">No orders recorded today.</td>
+                    <td colspan="7">No active outlets found.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
 
     <div class="card">
         <h2>Top Selling Items Today</h2>

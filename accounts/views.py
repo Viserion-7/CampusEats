@@ -2,8 +2,11 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
+from django.db.models.functions import ExtractHour, TruncHour
 from django.db.models import Count, Sum, F, Q
 from django.utils import timezone
+from datetime import timedelta
+from decimal import Decimal
 
 from .forms import StudentRegistrationForm
 from .models import User
@@ -11,6 +14,7 @@ from .decorators import role_required
 from orders.models import Order, OrderItem
 from inventory.models import Inventory
 from restaurants.models import Restaurant
+from payments.models import Payment
 
 def register(request):
 
@@ -193,22 +197,68 @@ def campus_dashboard(request):
         ),
     )
 
-    outlet_stats = (
-        today_orders
-        .values("restaurant__name")
-        .annotate(
+    outlet_stats = []
+
+    active_outlets = Restaurant.objects.filter(
+        is_active=True
+    ).order_by("name")
+
+    for outlet in active_outlets:
+
+        outlet_orders = Order.objects.filter(
+            restaurant=outlet,
+            created_at__date=today
+        )
+
+        stats = outlet_orders.aggregate(
             total_orders=Count("id"),
+
             completed_orders=Count(
                 "id",
                 filter=Q(status=Order.Status.COMPLETED)
             ),
+
+            pending_orders=Count(
+                "id",
+                filter=Q(status=Order.Status.PENDING)
+            ),
+
+            rejected_orders=Count(
+                "id",
+                filter=Q(status=Order.Status.REJECTED)
+            ),
+
             completed_order_value=Sum(
                 "total_amount",
                 filter=Q(status=Order.Status.COMPLETED)
             ),
+
+            cancelled_orders=Count(
+                "id",
+                filter=Q(status=Order.Status.CANCELLED)
+            ),
         )
-        .order_by("-completed_order_value")
-    )
+
+        completed_value = (
+            stats["completed_order_value"] or Decimal("0.00")
+        )
+
+        completed_count = stats["completed_orders"]
+
+        average_order_value = (
+            completed_value / completed_count
+            if completed_count else Decimal("0.00")
+        )
+
+        outlet_stats.append({
+            "name": outlet.name,
+            "total_orders": stats["total_orders"],
+            "completed_orders": completed_count,
+            "pending_orders": stats["pending_orders"],
+            "rejected_orders": stats["rejected_orders"],
+            "completed_order_value": completed_value,
+            "average_order_value": average_order_value,
+        })
 
     top_items = (
         OrderItem.objects
@@ -231,6 +281,79 @@ def campus_dashboard(request):
         "menu_item__restaurant"
     )
 
+    today_payments = Payment.objects.filter(
+        order__created_at__date=today
+    )
+
+    payment_stats = today_payments.aggregate(
+        total_payments=Count("id"),
+
+        paid_count=Count(
+            "id",
+            filter=Q(status=Payment.Status.PAID)
+        ),
+
+        pending_count=Count(
+            "id",
+            filter=Q(status=Payment.Status.PENDING)
+        ),
+
+        failed_count=Count(
+            "id",
+            filter=Q(status=Payment.Status.FAILED)
+        ),
+
+        refunded_count=Count(
+            "id",
+            filter=Q(status=Payment.Status.REFUNDED)
+        ),
+
+        verified_amount=Sum(
+            "amount",
+            filter=Q(status=Payment.Status.PAID)
+        ),
+
+        pending_amount=Sum(
+            "amount",
+            filter=Q(status=Payment.Status.PENDING)
+        ),
+
+        refunded_amount=Sum(
+            "amount",
+            filter=Q(status=Payment.Status.REFUNDED)
+        ),
+    )
+
+    payment_methods = (
+        today_payments
+        .values("method")
+        .annotate(
+            payment_count=Count("id"),
+            verified_amount=Sum(
+                "amount",
+                filter=Q(status=Payment.Status.PAID)
+            )
+        )
+        .order_by("method")
+    )
+
+    peak_hours = (
+        Order.objects
+        .filter(
+            created_at__gte=timezone.now() - timedelta(days=7)
+        )
+        .annotate(
+            hour=TruncHour(
+                "created_at",
+                tzinfo=timezone.get_current_timezone()
+            )
+        )
+        .values("hour")
+        .annotate(
+            order_count=Count("id")
+        )
+        .order_by("-order_count")[:5]
+    )
     context = {
         "total_outlets": Restaurant.objects.filter(
             is_active=True
@@ -246,8 +369,11 @@ def campus_dashboard(request):
             stats["completed_order_value"] or 0,
 
         "outlet_stats": outlet_stats,
+        "payment_stats": payment_stats,
+        "payment_methods": payment_methods,
         "top_items": top_items,
         "low_stock_items": low_stock_items,
+        "peak_hours": peak_hours,
 
         "recent_orders": Order.objects
         .select_related("customer", "restaurant")
