@@ -2,10 +2,14 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Sum, F, Q
+from django.utils import timezone
 
 from .forms import StudentRegistrationForm
 from .models import User
 from .decorators import role_required
+from orders.models import Order
+from inventory.models import Inventory
 
 def register(request):
 
@@ -91,21 +95,70 @@ def customer_dashboard(request):
 
 @role_required(User.Role.RESTAURANT_MANAGER)
 def restaurant_dashboard(request):
+    restaurant = request.user.managed_restaurants.filter(
+        is_active=True
+    ).first()
 
-    restaurant = request.user.managed_restaurants.first()
+    if not restaurant:
+        return render(request, "restaurant/no_outlet.html")
 
-    if restaurant is None:
-        return render(
-            request,
-            'restaurant/no_outlet.html'
+    today = timezone.localdate()
+
+    today_orders = Order.objects.filter(
+        restaurant=restaurant,
+        created_at__date=today
+    )
+
+    order_stats = today_orders.aggregate(
+        total=Count("id"),
+        completed_value=Sum(
+            "total_amount",
+            filter=Q(status=Order.Status.COMPLETED)
         )
+    )
+
+    context = {
+        "restaurant": restaurant,
+
+        "total_orders": order_stats["total"] or 0,
+
+        "pending_orders": today_orders.filter(
+            status=Order.Status.PENDING
+        ).count(),
+
+        "preparing_orders": today_orders.filter(
+            status=Order.Status.PREPARING
+        ).count(),
+
+        "ready_orders": today_orders.filter(
+            status=Order.Status.READY
+        ).count(),
+
+        "completed_orders": today_orders.filter(
+            status=Order.Status.COMPLETED
+        ).count(),
+
+        "rejected_orders": today_orders.filter(
+            status=Order.Status.REJECTED
+        ).count(),
+
+        "completed_order_value": order_stats["completed_value"] or 0,
+
+        "low_stock_items": Inventory.objects.filter(
+            menu_item__restaurant=restaurant,
+            quantity__lte=F("low_stock_threshold")
+        ).select_related("menu_item"),
+
+        "recent_orders": Order.objects.filter(
+            restaurant=restaurant
+        ).order_by("-created_at")[:5],
+    }
 
     return render(
         request,
-        'restaurant/dashboard.html',
-        {'restaurant': restaurant}
+        "restaurant/dashboard.html",
+        context
     )
-
 
 @role_required(User.Role.CAMPUS_ADMIN)
 def campus_dashboard(request):

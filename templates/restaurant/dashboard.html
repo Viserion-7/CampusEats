@@ -1,17 +1,84 @@
-{% extends 'base.html' %}
+
+{% extends "base.html" %}
 
 {% block content %}
+<div class="container">
 
-<h1>Restaurant Dashboard</h1>
+    <h1>{{ restaurant.name }} Dashboard</h1>
+    <p>Restaurant Operations Overview</p>
 
-<p>Welcome, {{ user.first_name }}!</p>
+    <div class="dashboard-grid">
 
-<h3>{{ restaurant.name }}</h3>
+        <div class="card">
+            <h3>Today's Orders</h3>
+            <h2>{{ total_orders }}</h2>
+        </div>
 
-<p>Manage your restaurant operations here.</p>
+        <div class="card">
+            <h3>Pending Orders</h3>
+            <h2>{{ pending_orders }}</h2>
+        </div>
 
-<a href="{% url 'manager_order_queue' %}">
-    View Incoming Orders
-</a>
+        <div class="card">
+            <h3>Preparing</h3>
+            <h2>{{ preparing_orders }}</h2>
+        </div>
 
+        <div class="card">
+            <h3>Ready for Pickup</h3>
+            <h2>{{ ready_orders }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Completed</h3>
+            <h2>{{ completed_orders }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Rejected</h3>
+            <h2>{{ rejected_orders }}</h2>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>Completed Order Value Today</h2>
+        <h3>₹{{ completed_order_value|default:0 }}</h3>
+    </div>
+
+    <div class="card">
+        <h2>Low Stock Alerts</h2>
+
+        {% for inventory in low_stock_items %}
+            <p>
+                {{ inventory.menu_item.name }}
+                - {{ inventory.quantity }} remaining
+                (Threshold: {{ inventory.low_stock_threshold }})
+            </p>
+        {% empty %}
+            <p>No low-stock items.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Recent Orders</h2>
+
+        {% for order in recent_orders %}
+            <p>
+                Order #{{ order.id }}
+                - {{ order.get_status_display }}
+                - ₹{{ order.total_amount }}
+            </p>
+        {% empty %}
+            <p>No orders yet.</p>
+        {% endfor %}
+    </div>
+
+    <p>
+        <a href="{% url 'manager_order_queue' %}">
+            Manage Orders
+        </a>
+    </p>
+
+</div>
 {% endblock %}
