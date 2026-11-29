@@ -1,84 +1,176 @@
 
 {% extends "base.html" %}
 
+{% block title %}{{ restaurant.name }} | CampusEats{% endblock %}
+
 {% block content %}
-<div class="container">
 
-    <h1>{{ restaurant.name }} Dashboard</h1>
-    <p>Restaurant Operations Overview</p>
+<div class="manager-dashboard">
 
-    <div class="dashboard-grid">
-
-        <div class="card">
-            <h3>Today's Orders</h3>
-            <h2>{{ total_orders }}</h2>
+    <!-- Welcome section -->
+    <section class="manager-welcome">
+        <div>
+            <span class="eyebrow">RESTAURANT MANAGEMENT</span>
+            <h1>{{ restaurant.name }}</h1>
+            <p>Monitor your outlet's orders, sales and inventory.</p>
         </div>
 
-        <div class="card">
-            <h3>Pending Orders</h3>
-            <h2>{{ pending_orders }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Preparing</h3>
-            <h2>{{ preparing_orders }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Ready for Pickup</h3>
-            <h2>{{ ready_orders }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Completed</h3>
-            <h2>{{ completed_orders }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Rejected</h3>
-            <h2>{{ rejected_orders }}</h2>
-        </div>
-
-    </div>
-
-    <div class="card">
-        <h2>Completed Order Value Today</h2>
-        <h3>₹{{ completed_order_value|default:0 }}</h3>
-    </div>
-
-    <div class="card">
-        <h2>Low Stock Alerts</h2>
-
-        {% for inventory in low_stock_items %}
-            <p>
-                {{ inventory.menu_item.name }}
-                - {{ inventory.quantity }} remaining
-                (Threshold: {{ inventory.low_stock_threshold }})
-            </p>
-        {% empty %}
-            <p>No low-stock items.</p>
-        {% endfor %}
-    </div>
-
-    <div class="card">
-        <h2>Recent Orders</h2>
-
-        {% for order in recent_orders %}
-            <p>
-                Order #{{ order.id }}
-                - {{ order.get_status_display }}
-                - ₹{{ order.total_amount }}
-            </p>
-        {% empty %}
-            <p>No orders yet.</p>
-        {% endfor %}
-    </div>
-
-    <p>
-        <a href="{% url 'manager_order_queue' %}">
-            Manage Orders
+        <a href="{% url 'manager_order_queue' %}" class="button">
+            Manage Orders →
         </a>
-    </p>
+    </section>
+
+    <!-- Order overview -->
+    <section class="admin-section">
+        <div class="section-heading">
+            <div>
+                <h2>Today's Overview</h2>
+                <p>Your outlet's operational summary</p>
+            </div>
+        </div>
+
+        <div class="admin-kpi-grid">
+
+            <div class="admin-kpi">
+                <span class="kpi-label">Today's Orders</span>
+                <strong>{{ total_orders }}</strong>
+                <span class="kpi-caption">Orders received</span>
+            </div>
+
+            <div class="admin-kpi">
+                <span class="kpi-label">Pending Orders</span>
+                <strong>{{ pending_orders }}</strong>
+                <span class="kpi-caption">Awaiting acceptance</span>
+            </div>
+
+            <div class="admin-kpi">
+                <span class="kpi-label">Preparing</span>
+                <strong>{{ preparing_orders }}</strong>
+                <span class="kpi-caption">Currently being prepared</span>
+            </div>
+
+            <div class="admin-kpi">
+                <span class="kpi-label">Ready for Pickup</span>
+                <strong>{{ ready_orders }}</strong>
+                <span class="kpi-caption">Awaiting customer pickup</span>
+            </div>
+
+            <div class="admin-kpi">
+                <span class="kpi-label">Completed</span>
+                <strong>{{ completed_orders }}</strong>
+                <span class="kpi-caption">Successfully fulfilled</span>
+            </div>
+
+            <div class="admin-kpi">
+                <span class="kpi-label">Rejected</span>
+                <strong>{{ rejected_orders }}</strong>
+                <span class="kpi-caption">Rejected orders</span>
+            </div>
+
+        </div>
+
+        <div class="revenue-banner">
+            <div>
+                <span>COMPLETED ORDER VALUE TODAY</span>
+                <strong>₹{{ completed_order_value|default:0 }}</strong>
+                <p>Value of successfully completed orders</p>
+            </div>
+            <div class="revenue-symbol">₹</div>
+        </div>
+    </section>
+
+    <!-- Inventory alerts -->
+    <section class="admin-section">
+        <div class="section-heading">
+            <div>
+                <h2>Inventory Overview</h2>
+                <p>Monitor items that need restocking</p>
+            </div>
+        </div>
+
+        <div class="admin-panel">
+            <div class="panel-heading">
+                <h3>Low Stock Alerts</h3>
+                <span class="alert-count">{{ low_stock_items|length }}</span>
+            </div>
+
+            <div class="insight-list">
+                {% for inventory in low_stock_items %}
+                <div class="insight-row">
+                    <div>
+                        <strong>{{ inventory.menu_item.name }}</strong>
+                        <small>{{ inventory.menu_item.restaurant.name }}</small>
+                    </div>
+
+                    <span class="stock-warning">
+                        {{ inventory.quantity }} remaining
+                    </span>
+                </div>
+                {% empty %}
+                <p class="empty-state">
+                    No low-stock items. Your monitored inventory levels are healthy.
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent orders -->
+    <section class="admin-section">
+        <div class="section-heading">
+            <div>
+                <h2>Recent Orders</h2>
+                <p>Latest activity at your outlet</p>
+            </div>
+
+            <a href="{% url 'manager_order_queue' %}" class="text-link">
+                View all orders →
+            </a>
+        </div>
+
+        <div class="admin-panel">
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Status</th>
+                            <th>Order Value</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>
+                                <strong>#{{ order.id }}</strong>
+                            </td>
+
+                            <td>
+                                <span class="status-label status-{{ order.status|lower }}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>₹{{ order.total_amount }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No orders received yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="dashboard-action">
+                <a href="{% url 'manager_order_queue' %}" class="button">
+                    Open Order Management
+                </a>
+            </div>
+        </div>
+    </section>
 
 </div>
+
 {% endblock %}

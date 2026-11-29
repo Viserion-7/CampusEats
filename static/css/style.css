@@ -845,3 +845,425 @@ tr:last-child td {
         padding: 17px;
     }
 }
+
+
+/* ========================================
+   Restaurant Manager Dashboard
+======================================== */
+
+.manager-dashboard {
+    width: 100%;
+}
+
+.manager-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 34px;
+}
+
+.manager-welcome h1 {
+    font-size: 32px;
+    margin: 7px 0;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.manager-welcome p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.manager-welcome .button {
+    white-space: nowrap;
+}
+
+.text-link {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dashboard-action {
+    margin-top: 20px;
+}
+
+/* Manager-specific KPI accent */
+
+.manager-dashboard .admin-kpi {
+    border-top-color: var(--brand);
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .manager-welcome {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .manager-welcome h1 {
+        font-size: 26px;
+    }
+
+    .manager-welcome .button {
+        width: 100%;
+        text-align: center;
+    }
+
+    .dashboard-action .button {
+        display: block;
+        text-align: center;
+    }
+}
+
+
+/* ========================================
+   Restaurant Order Management
+======================================== */
+
+.secondary-button {
+    display: inline-block;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.secondary-button:hover {
+    background: var(--brand-light);
+    color: var(--brand);
+}
+
+/* Order card */
+
+.queue-order-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.queue-order-header {
+    padding: 21px 25px;
+    background: #fbfaf9;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.queue-order-header h2 {
+    margin: 3px 0;
+    font-size: 23px;
+}
+
+.queue-order-header p {
+    margin: 0;
+    font-size: 12px;
+}
+
+.queue-order-label,
+.queue-info-label {
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+
+.queue-order-body {
+    padding: 24px;
+}
+
+/* Information grids */
+
+.queue-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.queue-info-grid > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.queue-info-grid strong {
+    font-size: 14px;
+}
+
+/* Items */
+
+.queue-items {
+    margin-top: 24px;
+    padding: 20px;
+    background: #faf9f8;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.queue-items h3,
+.queue-payment h3,
+.queue-actions h3 {
+    font-size: 15px;
+    margin: 0 0 15px;
+}
+
+.queue-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.queue-item-row > div {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+}
+
+.queue-item-row > div span {
+    color: var(--text-secondary);
+}
+
+.queue-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 15px;
+    font-size: 14px;
+}
+
+/* Payment */
+
+.queue-payment {
+    margin-top: 24px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.queue-payment .queue-info-grid {
+    margin-bottom: 14px;
+}
+
+/* Actions */
+
+.queue-actions {
+    margin-top: 22px;
+}
+
+.queue-action-description {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin: 0 0 15px;
+}
+
+.queue-button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.queue-button-group form,
+.queue-action-form {
+    margin: 0;
+}
+
+.action-button {
+    background: var(--brand);
+    color: white;
+    border-color: var(--brand);
+}
+
+.action-button:hover {
+    background: var(--brand-dark);
+}
+
+.danger-button {
+    background: white;
+    color: var(--danger);
+    border: 1px solid #e8c7c4;
+}
+
+.danger-button:hover {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.queue-completion-message {
+    display: inline-block;
+    padding: 10px 14px;
+    background: var(--success-bg);
+    color: var(--success);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.queue-rejection-message {
+    display: inline-block;
+    padding: 10px 14px;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Pickup verification */
+
+.pickup-verification-form {
+    max-width: 560px;
+}
+
+.pickup-verification-form label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.pickup-input-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.pickup-input-group input {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+}
+
+.pickup-input-group button {
+    white-space: nowrap;
+}
+
+/* Empty state */
+
+.queue-empty-state {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.queue-empty-state h2 {
+    margin: 12px 0 5px;
+}
+
+.queue-empty-state p {
+    font-size: 13px;
+}
+
+.queue-empty-icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: var(--success-bg);
+    color: var(--success);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .queue-order-header,
+    .queue-order-body {
+        padding: 17px;
+    }
+
+    .queue-info-grid {
+        gap: 14px;
+    }
+
+    .queue-button-group {
+        flex-direction: column;
+    }
+
+    .queue-button-group form,
+    .queue-button-group button {
+        width: 100%;
+    }
+
+    .pickup-input-group {
+        flex-direction: column;
+    }
+
+    .pickup-input-group input,
+    .pickup-input-group button {
+        width: 100%;
+    }
+}
+
+
+/* ========================================
+   No Outlet Assigned
+======================================== */
+
+.no-outlet-wrapper {
+    min-height: 65vh;
+    display: grid;
+    place-items: center;
+}
+
+.no-outlet-card {
+    max-width: 510px;
+    width: 100%;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 42px 35px;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.no-outlet-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 22px;
+    background: var(--brand-light);
+    color: var(--brand);
+    border-radius: 50%;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.no-outlet-card h1 {
+    font-size: 25px;
+    margin: 10px 0;
+}
+
+.no-outlet-card p {
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.no-outlet-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 25px;
+    padding-top: 18px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .no-outlet-card {
+        padding: 30px 20px;
+    }
+}

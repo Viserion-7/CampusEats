@@ -1,146 +1,245 @@
 
 {% extends "base.html" %}
 
+{% block title %}Order Management | CampusEats{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h1>Order Management</h1>
-    <p>Incoming orders for your outlet</p>
 
-    {% for order in orders %}
-        <div class="card">
-            <h3>Order #{{ order.id }}</h3>
+<div class="manager-dashboard">
 
-            <p>
-                <strong>Customer:</strong>
-                {{ order.customer.username }}
-            </p>
+    <!-- Page heading -->
+    <section class="manager-welcome">
+        <div>
+            <span class="eyebrow">RESTAURANT MANAGEMENT</span>
+            <h1>Order Management</h1>
+            <p>Review incoming orders and manage their fulfilment.</p>
+        </div>
 
-            <p>
-                <strong>Order time:</strong>
-                {{ order.created_at|date:"d M Y, h:i A" }}
-            </p>
+        <a href="{% url 'role_redirect' %}" class="secondary-button">
+            ← Dashboard
+        </a>
+    </section>
 
-            <p>
-                <strong>Status:</strong>
-                {{ order.status }}
-            </p>
+    <!-- Order queue -->
+    <section class="admin-section">
 
-            <p>
-                <strong>Pickup token:</strong>
-                {{ order.pickup_token }}
-            </p>
+        {% for order in orders %}
 
-            <h4>Items</h4>
+        <article class="queue-order-card">
 
-            {% for item in order.items.all %}
-                <p>
-                    {{ item.item_name }}
-                    × {{ item.quantity }}
-                    - ₹{{ item.line_total }}
-                </p>
-            {% empty %}
-                <p>No items found for this order.</p>
-            {% endfor %}
-            <p>
-                <strong>Total: ₹{{ order.total_amount }}</strong>
-            </p>
-            
-            <h4>Payment</h4>
+            <!-- Order header -->
+            <div class="queue-order-header">
+                <div>
+                    <span class="queue-order-label">ORDER</span>
+                    <h2>#{{ order.id }}</h2>
+                    <p>{{ order.created_at|date:"d M Y, h:i A" }}</p>
+                </div>
 
-            <p>Method: {{ order.payment.method }}</p>
-            <p>Status: {{ order.payment.status }}</p>
+                <span class="status-label status-{{ order.status|lower }}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
 
-            {% if order.status == "READY" and order.payment.status == "PENDING" %}
+            <div class="queue-order-body">
 
-                <form method="POST"
-                    action="{% url 'manager_verify_payment' order.id %}">
-                    {% csrf_token %}
-                    <button type="submit">
-                        Confirm Payment Received
-                    </button>
-                </form>
+                <!-- Customer details -->
+                <div class="queue-info-grid">
+                    <div>
+                        <span class="queue-info-label">CUSTOMER</span>
+                        <strong>{{ order.customer.username }}</strong>
+                    </div>
 
-            {% endif %}            
-            <div class="order-actions">
+                    <div>
+                        <span class="queue-info-label">ORDER VALUE</span>
+                        <strong>₹{{ order.total_amount }}</strong>
+                    </div>
+                </div>
 
-                {% if order.status == "PENDING" %}
+                <!-- Ordered items -->
+                <div class="queue-items">
+                    <h3>Order Items</h3>
 
+                    {% for item in order.items.all %}
+                    <div class="queue-item-row">
+                        <div>
+                            <strong>{{ item.item_name }}</strong>
+                            <span>× {{ item.quantity }}</span>
+                        </div>
+                        <strong>₹{{ item.line_total }}</strong>
+                    </div>
+                    {% empty %}
+                    <p class="empty-state">No items found for this order.</p>
+                    {% endfor %}
+
+                    <div class="queue-total">
+                        <span>Total Amount</span>
+                        <strong>₹{{ order.total_amount }}</strong>
+                    </div>
+                </div>
+
+                <!-- Payment details -->
+                <div class="queue-payment">
+                    <h3>Payment Information</h3>
+
+                    <div class="queue-info-grid">
+                        <div>
+                            <span class="queue-info-label">PAYMENT METHOD</span>
+                            <strong>{{ order.payment.get_method_display }}</strong>
+                        </div>
+
+                        <div>
+                            <span class="queue-info-label">PAYMENT STATUS</span>
+                            <span class="status-label status-{{ order.payment.status|lower }}">
+                                {{ order.payment.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if order.status == "READY" and order.payment.status == "PENDING" %}
                     <form method="POST"
-                        action="{% url 'manager_update_order_status' order.id %}">
+                          action="{% url 'manager_verify_payment' order.id %}"
+                          class="queue-action-form">
                         {% csrf_token %}
-                        <input type="hidden" name="status" value="ACCEPTED">
-                        <button type="submit">Accept Order</button>
-                    </form>
-
-                    <form method="POST"
-                        action="{% url 'manager_update_order_status' order.id %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="status" value="REJECTED">
-                        <button type="submit">Reject Order</button>
-                    </form>
-
-                {% elif order.status == "ACCEPTED" %}
-
-                    <form method="POST"
-                        action="{% url 'manager_update_order_status' order.id %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="status" value="PREPARING">
-                        <button type="submit">Start Preparing</button>
-                    </form>
-
-                {% elif order.status == "PREPARING" %}
-
-                    <form method="POST"
-                        action="{% url 'manager_update_order_status' order.id %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="status" value="READY">
-                        <button type="submit">Mark Ready</button>
-                    </form>
-
-                {% elif order.status == "READY" %}
-
-                    <p>Waiting for customer pickup.</p>
-
-                    <form method="POST"
-                        action="{% url 'manager_verify_pickup' order.id %}">
-
-                        {% csrf_token %}
-
-                        <label for="pickup_token_{{ order.id }}">
-                            Enter Customer Pickup Token
-                        </label>
-
-                        <input
-                            type="text"
-                            id="pickup_token_{{ order.id }}"
-                            name="pickup_token"
-                            maxlength="8"
-                            minlength="8"
-                            required
-                            autocomplete="off"
-                            placeholder="Enter 8-character token"
-                        >
-
-                        <button type="submit">
-                            Verify & Complete Order
+                        <button type="submit" class="action-button">
+                            Confirm Payment Received
                         </button>
-
                     </form>
+                    {% endif %}
+                </div>
 
-                {% elif order.status == "COMPLETED" %}
+                <!-- Order actions -->
+                <div class="queue-actions">
+                    <h3>Order Actions</h3>
 
-                    <p>Order completed.</p>
+                    {% if order.status == "PENDING" %}
 
-                {% elif order.status == "REJECTED" %}
+                        <p class="queue-action-description">
+                            Review this order and accept it for preparation or reject it.
+                        </p>
 
-                    <p>Order rejected.</p>
+                        <div class="queue-button-group">
+                            <form method="POST"
+                                  action="{% url 'manager_update_order_status' order.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="ACCEPTED">
+                                <button type="submit" class="action-button">
+                                    Accept Order
+                                </button>
+                            </form>
 
-                {% endif %}
+                            <form method="POST"
+                                  action="{% url 'manager_update_order_status' order.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="REJECTED">
+                                <button type="submit" class="danger-button">
+                                    Reject Order
+                                </button>
+                            </form>
+                        </div>
+
+                    {% elif order.status == "ACCEPTED" %}
+
+                        <p class="queue-action-description">
+                            This order has been accepted and is waiting to be prepared.
+                        </p>
+
+                        <form method="POST"
+                              action="{% url 'manager_update_order_status' order.id %}"
+                              class="queue-action-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="PREPARING">
+                            <button type="submit" class="action-button">
+                                Start Preparing
+                            </button>
+                        </form>
+
+                    {% elif order.status == "PREPARING" %}
+
+                        <p class="queue-action-description">
+                            Update the order once preparation is complete.
+                        </p>
+
+                        <form method="POST"
+                              action="{% url 'manager_update_order_status' order.id %}"
+                              class="queue-action-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="READY">
+                            <button type="submit" class="action-button">
+                                Mark Ready for Pickup
+                            </button>
+                        </form>
+
+                    {% elif order.status == "READY" %}
+
+                        <p class="queue-action-description">
+                            Waiting for customer pickup. Ask the customer for their pickup token.
+                        </p>
+
+                        <form method="POST"
+                              action="{% url 'manager_verify_pickup' order.id %}"
+                              class="pickup-verification-form">
+
+                            {% csrf_token %}
+
+                            <label for="pickup_token_{{ order.id }}">
+                                Customer Pickup Token
+                            </label>
+
+                            <div class="pickup-input-group">
+                                <input
+                                    type="text"
+                                    id="pickup_token_{{ order.id }}"
+                                    name="pickup_token"
+                                    maxlength="8"
+                                    minlength="8"
+                                    required
+                                    autocomplete="off"
+                                    placeholder="Enter 8-character token"
+                                >
+
+                                <button type="submit" class="action-button">
+                                    Verify & Complete
+                                </button>
+                            </div>
+                        </form>
+
+                    {% elif order.status == "COMPLETED" %}
+
+                        <p class="queue-completion-message">
+                            ✓ This order has been successfully completed.
+                        </p>
+
+                    {% elif order.status == "REJECTED" %}
+
+                        <p class="queue-rejection-message">
+                            This order was rejected.
+                        </p>
+
+                    {% elif order.status == "CANCELLED" %}
+
+                        <p class="queue-action-description">
+                            This order has been cancelled.
+                        </p>
+
+                    {% endif %}
+
+                </div>
 
             </div>
+        </article>
+
+        {% empty %}
+
+        <div class="admin-panel queue-empty-state">
+            <div class="queue-empty-icon">✓</div>
+            <h2>No orders yet</h2>
+            <p>New customer orders will appear here when received.</p>
         </div>
-    {% empty %}
-        <p>No orders received yet.</p>
-    {% endfor %}
+
+        {% endfor %}
+
+    </section>
+
 </div>
+
 {% endblock %}

@@ -1,9 +1,29 @@
-{% extends 'base.html' %}
+
+{% extends "base.html" %}
+
+{% block title %}Outlet Not Assigned | CampusEats{% endblock %}
 
 {% block content %}
 
-<h1>Outlet Not Assigned</h1>
+<div class="no-outlet-wrapper">
+    <div class="no-outlet-card">
 
-<p>Please contact the Campus Administrator.</p>
+        <div class="no-outlet-icon">!</div>
+
+        <span class="eyebrow">RESTAURANT MANAGEMENT</span>
+
+        <h1>No Outlet Assigned</h1>
+
+        <p>
+            Your manager account is not currently associated with an active outlet.
+            Please contact the Campus Administrator to get your outlet assignment.
+        </p>
+
+        <div class="no-outlet-footer">
+            CampusEats · IIM Raipur
+        </div>
+
+    </div>
+</div>
 
 {% endblock %}
