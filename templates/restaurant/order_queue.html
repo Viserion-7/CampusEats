@@ -44,7 +44,23 @@
             <p>
                 <strong>Total: ₹{{ order.total_amount }}</strong>
             </p>
+            
+            <h4>Payment</h4>
 
+            <p>Method: {{ order.payment.method }}</p>
+            <p>Status: {{ order.payment.status }}</p>
+
+            {% if order.status == "READY" and order.payment.status == "PENDING" %}
+
+                <form method="POST"
+                    action="{% url 'manager_verify_payment' order.id %}">
+                    {% csrf_token %}
+                    <button type="submit">
+                        Confirm Payment Received
+                    </button>
+                </form>
+
+            {% endif %}            
             <div class="order-actions">
 
                 {% if order.status == "PENDING" %}

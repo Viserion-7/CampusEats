@@ -11,6 +11,7 @@ from menu.models import MenuItem
 from payments.models import Payment
 from .services import create_order, update_order_status, verify_pickup_token
 from .models import Order
+from payments.services import verify_payment
 
 @role_required(User.Role.CUSTOMER)
 def add_to_cart(request, item_id):
@@ -308,6 +309,31 @@ def manager_verify_pickup(request, order_id):
         messages.success(
             request,
             f"Order #{order.id} successfully completed."
+        )
+
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+
+    return redirect("manager_order_queue")
+
+@role_required(User.Role.RESTAURANT_MANAGER)
+@require_POST
+def manager_verify_payment(request, order_id):
+    order = get_object_or_404(
+        Order,
+        id=order_id,
+        restaurant__manager=request.user
+    )
+
+    try:
+        payment = verify_payment(
+            order_id=order.id,
+            manager=request.user
+        )
+
+        messages.success(
+            request,
+            f"Payment of ₹{payment.amount} verified successfully."
         )
 
     except ValidationError as error:

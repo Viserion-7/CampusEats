@@ -1,11 +1,124 @@
-{% extends 'base.html' %}
+
+{% extends "base.html" %}
 
 {% block content %}
+<div class="container">
 
-<h1>Campus Management Dashboard</h1>
+    <h1>Campus Administration Dashboard</h1>
+    <p>Campus-wide Food Operations Overview</p>
 
-<p>Welcome, {{ user.first_name }}!</p>
+    <div class="dashboard-grid">
 
-<p>Monitor all CampusEats outlets from one place.</p>
+        <div class="card">
+            <h3>Active Outlets</h3>
+            <h2>{{ total_outlets }}</h2>
+        </div>
 
+        <div class="card">
+            <h3>Today's Orders</h3>
+            <h2>{{ total_orders }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Pending Orders</h3>
+            <h2>{{ pending_orders }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Completed Orders</h3>
+            <h2>{{ completed_orders }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Rejected Orders</h3>
+            <h2>{{ rejected_orders }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Cancelled Orders</h3>
+            <h2>{{ cancelled_orders }}</h2>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>Completed Order Value Today</h2>
+        <h3>₹{{ completed_order_value|default:0 }}</h3>
+    </div>
+
+    <div class="card">
+        <h2>Outlet-wise Performance</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Outlet</th>
+                    <th>Orders</th>
+                    <th>Completed</th>
+                    <th>Completed Order Value</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for outlet in outlet_stats %}
+                <tr>
+                    <td>{{ outlet.restaurant__name }}</td>
+                    <td>{{ outlet.total_orders }}</td>
+                    <td>{{ outlet.completed_orders }}</td>
+                    <td>
+                        ₹{{ outlet.completed_order_value|default:0 }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No orders recorded today.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Top Selling Items Today</h2>
+
+        {% for item in top_items %}
+            <p>
+                {{ item.item_name }}
+                - {{ item.total_quantity }} sold
+            </p>
+        {% empty %}
+            <p>No completed sales today.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Campus-wide Low Stock Alerts</h2>
+
+        {% for inventory in low_stock_items %}
+            <p>
+                {{ inventory.menu_item.name }}
+                ({{ inventory.menu_item.restaurant.name }})
+                - {{ inventory.quantity }} remaining
+            </p>
+        {% empty %}
+            <p>No low-stock items.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Recent Campus Orders</h2>
+
+        {% for order in recent_orders %}
+            <p>
+                Order #{{ order.id }}
+                - {{ order.restaurant.name }}
+                - {{ order.get_status_display }}
+                - ₹{{ order.total_amount }}
+            </p>
+        {% empty %}
+            <p>No orders recorded.</p>
+        {% endfor %}
+    </div>
+
+</div>
 {% endblock %}

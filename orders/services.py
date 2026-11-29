@@ -244,7 +244,14 @@ def verify_pickup_token(order_id, manager, submitted_token):
         order.pickup_token
     ):
         raise ValidationError("Invalid pickup token.")
+    
+    payment = Payment.objects.get(order=order)
 
+    if payment.status != Payment.Status.PAID:
+        raise ValidationError(
+            "Payment must be verified before completing pickup."
+        )
+    
     order.status = Order.Status.COMPLETED
     order.save(update_fields=["status", "updated_at"])
 

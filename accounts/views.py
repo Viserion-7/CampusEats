@@ -8,8 +8,9 @@ from django.utils import timezone
 from .forms import StudentRegistrationForm
 from .models import User
 from .decorators import role_required
-from orders.models import Order
+from orders.models import Order, OrderItem
 from inventory.models import Inventory
+from restaurants.models import Restaurant
 
 def register(request):
 
@@ -162,8 +163,99 @@ def restaurant_dashboard(request):
 
 @role_required(User.Role.CAMPUS_ADMIN)
 def campus_dashboard(request):
+    today = timezone.localdate()
+
+    today_orders = Order.objects.filter(
+        created_at__date=today
+    )
+
+    stats = today_orders.aggregate(
+        total_orders=Count("id"),
+        completed_orders=Count(
+            "id",
+            filter=Q(status=Order.Status.COMPLETED)
+        ),
+        pending_orders=Count(
+            "id",
+            filter=Q(status=Order.Status.PENDING)
+        ),
+        rejected_orders=Count(
+            "id",
+            filter=Q(status=Order.Status.REJECTED)
+        ),
+        cancelled_orders=Count(
+            "id",
+            filter=Q(status=Order.Status.CANCELLED)
+        ),
+        completed_order_value=Sum(
+            "total_amount",
+            filter=Q(status=Order.Status.COMPLETED)
+        ),
+    )
+
+    outlet_stats = (
+        today_orders
+        .values("restaurant__name")
+        .annotate(
+            total_orders=Count("id"),
+            completed_orders=Count(
+                "id",
+                filter=Q(status=Order.Status.COMPLETED)
+            ),
+            completed_order_value=Sum(
+                "total_amount",
+                filter=Q(status=Order.Status.COMPLETED)
+            ),
+        )
+        .order_by("-completed_order_value")
+    )
+
+    top_items = (
+        OrderItem.objects
+        .filter(
+            order__created_at__date=today,
+            order__status=Order.Status.COMPLETED
+        )
+        .values("item_name")
+        .annotate(
+            total_quantity=Sum("quantity")
+        )
+        .order_by("-total_quantity")[:5]
+    )
+
+    low_stock_items = Inventory.objects.filter(
+        quantity__lte=F("low_stock_threshold"),
+        menu_item__restaurant__is_active=True
+    ).select_related(
+        "menu_item",
+        "menu_item__restaurant"
+    )
+
+    context = {
+        "total_outlets": Restaurant.objects.filter(
+            is_active=True
+        ).count(),
+
+        "total_orders": stats["total_orders"] or 0,
+        "completed_orders": stats["completed_orders"] or 0,
+        "pending_orders": stats["pending_orders"] or 0,
+        "rejected_orders": stats["rejected_orders"] or 0,
+        "cancelled_orders": stats["cancelled_orders"] or 0,
+
+        "completed_order_value":
+            stats["completed_order_value"] or 0,
+
+        "outlet_stats": outlet_stats,
+        "top_items": top_items,
+        "low_stock_items": low_stock_items,
+
+        "recent_orders": Order.objects
+        .select_related("customer", "restaurant")
+        .order_by("-created_at")[:10],
+    }
 
     return render(
         request,
-        'management/dashboard.html'
+        "management/dashboard.html",
+        context
     )

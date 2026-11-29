@@ -50,5 +50,11 @@ urlpatterns = [
     views.manager_verify_pickup,
     name="manager_verify_pickup"
     ),
+
+    path(
+    "restaurant/order/<int:order_id>/verify-payment/",
+    views.manager_verify_payment,
+    name="manager_verify_payment"
+    ),
     
 ]
