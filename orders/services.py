@@ -1,4 +1,5 @@
 from decimal import Decimal
+import secrets
 
 from django.db import transaction
 from django.core.exceptions import ValidationError
@@ -143,3 +144,116 @@ def create_order(customer, cart, payment_method):
     )
 
     return order
+
+@transaction.atomic
+def update_order_status(order_id, manager, new_status, note=""):
+    order = (
+        Order.objects
+        .select_for_update()
+        .select_related("restaurant")
+        .get(id=order_id)
+    )
+
+    # Verify outlet ownership
+    if order.restaurant.manager_id != manager.id:
+        raise ValidationError("You are not authorised to manage this order.")
+
+    # Define valid status transitions
+    allowed_transitions = {
+        Order.Status.PENDING: [
+            Order.Status.ACCEPTED,
+            Order.Status.REJECTED,
+        ],
+        Order.Status.ACCEPTED: [
+            Order.Status.PREPARING,
+        ],
+        Order.Status.PREPARING: [
+            Order.Status.READY,
+        ],
+        Order.Status.READY: [
+            Order.Status.COMPLETED,
+        ],
+    }
+
+    if new_status not in allowed_transitions.get(order.status, []):
+        raise ValidationError(
+            f"Cannot change order from {order.status} to {new_status}."
+        )
+
+    # Restore inventory if the order is rejected
+    if new_status == Order.Status.REJECTED:
+        from inventory.models import Inventory, InventoryMovement
+
+        for item in order.items.all():
+            inventory = Inventory.objects.select_for_update().filter(
+                menu_item=item.menu_item
+            ).first()
+
+            if inventory:
+                inventory.quantity += item.quantity
+                inventory.save(update_fields=["quantity", "updated_at"])
+
+                InventoryMovement.objects.create(
+                    menu_item=item.menu_item,
+                    movement_type=InventoryMovement.MovementType.RESTORE,
+                    quantity_change=item.quantity,
+                    balance_after=inventory.quantity,
+                    order=order,
+                    changed_by=manager,
+                    note="Stock restored because order was rejected."
+                )
+
+    order.status = new_status
+    order.save(update_fields=["status", "updated_at"])
+
+    OrderStatusHistory.objects.create(
+        order=order,
+        status=new_status,
+        changed_by=manager,
+        note=note,
+    )
+
+    return order
+
+@transaction.atomic
+def verify_pickup_token(order_id, manager, submitted_token):
+    order = (
+        Order.objects
+        .select_for_update()
+        .select_related("restaurant")
+        .get(id=order_id)
+    )
+
+    # Verify outlet ownership
+    if order.restaurant.manager_id != manager.id:
+        raise ValidationError(
+            "You are not authorised to manage this order."
+        )
+
+    # Only READY orders can be completed
+    if order.status != Order.Status.READY:
+        raise ValidationError(
+            "Only orders marked READY can be picked up."
+        )
+
+    # Validate the student's token
+    submitted_token = (submitted_token or "").strip().upper()
+
+    if not secrets.compare_digest(
+        submitted_token,
+        order.pickup_token
+    ):
+        raise ValidationError("Invalid pickup token.")
+
+    order.status = Order.Status.COMPLETED
+    order.save(update_fields=["status", "updated_at"])
+
+    OrderStatusHistory.objects.create(
+        order=order,
+        status=Order.Status.COMPLETED,
+        changed_by=manager,
+        note="Pickup token verified. Order handed over to customer."
+    )
+
+    return order
+

@@ -1,21 +1,16 @@
 from decimal import Decimal
 
-from django.shortcuts import (
-    render,
-    redirect,
-    get_object_or_404
-)
-
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.views.decorators.http import require_POST
+from django.shortcuts import render, redirect, get_object_or_404
 
 from accounts.decorators import role_required
 from accounts.models import User
 from menu.models import MenuItem
 from payments.models import Payment
-from .services import create_order
-
+from .services import create_order, update_order_status, verify_pickup_token
+from .models import Order
 
 @role_required(User.Role.CUSTOMER)
 def add_to_cart(request, item_id):
@@ -248,3 +243,74 @@ def my_orders(request):
         'customer/my_orders.html',
         {'orders': orders}
     )
+
+@role_required(User.Role.RESTAURANT_MANAGER)
+def manager_order_queue(request):
+    orders = (
+        Order.objects
+        .filter(restaurant__manager=request.user)
+        .select_related("customer", "restaurant")
+        .prefetch_related("items")
+        .order_by("-created_at")
+    )
+
+    return render(request, "restaurant/order_queue.html", {
+        "orders": orders,
+    })
+
+@role_required(User.Role.RESTAURANT_MANAGER)
+@require_POST
+def manager_update_order_status(request, order_id):
+    order = get_object_or_404(
+        Order,
+        id=order_id,
+        restaurant__manager=request.user
+    )
+
+    new_status = request.POST.get("status")
+    note = request.POST.get("note", "")
+
+    try:
+        update_order_status(
+            order_id=order.id,
+            manager=request.user,
+            new_status=new_status,
+            note=note
+        )
+        messages.success(
+            request,
+            f"Order #{order.id} updated to {order.get_status_display()}."
+        )
+
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+
+    return redirect("manager_order_queue")
+
+@role_required(User.Role.RESTAURANT_MANAGER)
+@require_POST
+def manager_verify_pickup(request, order_id):
+    order = get_object_or_404(
+        Order,
+        id=order_id,
+        restaurant__manager=request.user
+    )
+
+    submitted_token = request.POST.get("pickup_token", "")
+
+    try:
+        verify_pickup_token(
+            order_id=order.id,
+            manager=request.user,
+            submitted_token=submitted_token
+        )
+
+        messages.success(
+            request,
+            f"Order #{order.id} successfully completed."
+        )
+
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+
+    return redirect("manager_order_queue")

@@ -1,0 +1,130 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>Order Management</h1>
+    <p>Incoming orders for your outlet</p>
+
+    {% for order in orders %}
+        <div class="card">
+            <h3>Order #{{ order.id }}</h3>
+
+            <p>
+                <strong>Customer:</strong>
+                {{ order.customer.username }}
+            </p>
+
+            <p>
+                <strong>Order time:</strong>
+                {{ order.created_at|date:"d M Y, h:i A" }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {{ order.status }}
+            </p>
+
+            <p>
+                <strong>Pickup token:</strong>
+                {{ order.pickup_token }}
+            </p>
+
+            <h4>Items</h4>
+
+            {% for item in order.items.all %}
+                <p>
+                    {{ item.item_name }}
+                    × {{ item.quantity }}
+                    - ₹{{ item.line_total }}
+                </p>
+            {% empty %}
+                <p>No items found for this order.</p>
+            {% endfor %}
+            <p>
+                <strong>Total: ₹{{ order.total_amount }}</strong>
+            </p>
+
+            <div class="order-actions">
+
+                {% if order.status == "PENDING" %}
+
+                    <form method="POST"
+                        action="{% url 'manager_update_order_status' order.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="ACCEPTED">
+                        <button type="submit">Accept Order</button>
+                    </form>
+
+                    <form method="POST"
+                        action="{% url 'manager_update_order_status' order.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="REJECTED">
+                        <button type="submit">Reject Order</button>
+                    </form>
+
+                {% elif order.status == "ACCEPTED" %}
+
+                    <form method="POST"
+                        action="{% url 'manager_update_order_status' order.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="PREPARING">
+                        <button type="submit">Start Preparing</button>
+                    </form>
+
+                {% elif order.status == "PREPARING" %}
+
+                    <form method="POST"
+                        action="{% url 'manager_update_order_status' order.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="READY">
+                        <button type="submit">Mark Ready</button>
+                    </form>
+
+                {% elif order.status == "READY" %}
+
+                    <p>Waiting for customer pickup.</p>
+
+                    <form method="POST"
+                        action="{% url 'manager_verify_pickup' order.id %}">
+
+                        {% csrf_token %}
+
+                        <label for="pickup_token_{{ order.id }}">
+                            Enter Customer Pickup Token
+                        </label>
+
+                        <input
+                            type="text"
+                            id="pickup_token_{{ order.id }}"
+                            name="pickup_token"
+                            maxlength="8"
+                            minlength="8"
+                            required
+                            autocomplete="off"
+                            placeholder="Enter 8-character token"
+                        >
+
+                        <button type="submit">
+                            Verify & Complete Order
+                        </button>
+
+                    </form>
+
+                {% elif order.status == "COMPLETED" %}
+
+                    <p>Order completed.</p>
+
+                {% elif order.status == "REJECTED" %}
+
+                    <p>Order rejected.</p>
+
+                {% endif %}
+
+            </div>
+        </div>
+    {% empty %}
+        <p>No orders received yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

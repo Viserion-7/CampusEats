@@ -32,4 +32,23 @@ urlpatterns = [
     ),
 
     path('my-orders/', views.my_orders, name='my_orders'),
+
+    path(
+    "restaurant/queue/",
+    views.manager_order_queue,
+    name="manager_order_queue"
+    ),
+
+    path(
+    "restaurant/order/<int:order_id>/status/",
+    views.manager_update_order_status,
+    name="manager_update_order_status"
+    ),
+
+    path(
+    "restaurant/order/<int:order_id>/verify-pickup/",
+    views.manager_verify_pickup,
+    name="manager_verify_pickup"
+    ),
+    
 ]
