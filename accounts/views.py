@@ -173,7 +173,7 @@ def campus_dashboard(request):
         created_at__date=today
     )
 
-    stats = today_orders.aggregate(
+    campus_stats = today_orders.aggregate(
         total_orders=Count("id"),
         completed_orders=Count(
             "id",
@@ -210,7 +210,7 @@ def campus_dashboard(request):
             created_at__date=today
         )
 
-        stats = outlet_orders.aggregate(
+        outlet_data = outlet_orders.aggregate(
             total_orders=Count("id"),
 
             completed_orders=Count(
@@ -240,10 +240,10 @@ def campus_dashboard(request):
         )
 
         completed_value = (
-            stats["completed_order_value"] or Decimal("0.00")
+            outlet_data["completed_order_value"] or Decimal("0.00")
         )
 
-        completed_count = stats["completed_orders"]
+        completed_count = outlet_data["completed_orders"]
 
         average_order_value = (
             completed_value / completed_count
@@ -252,10 +252,10 @@ def campus_dashboard(request):
 
         outlet_stats.append({
             "name": outlet.name,
-            "total_orders": stats["total_orders"],
+            "total_orders": outlet_data["total_orders"],
             "completed_orders": completed_count,
-            "pending_orders": stats["pending_orders"],
-            "rejected_orders": stats["rejected_orders"],
+            "pending_orders": outlet_data["pending_orders"],
+            "rejected_orders": outlet_data["rejected_orders"],
             "completed_order_value": completed_value,
             "average_order_value": average_order_value,
         })
@@ -359,14 +359,14 @@ def campus_dashboard(request):
             is_active=True
         ).count(),
 
-        "total_orders": stats["total_orders"] or 0,
-        "completed_orders": stats["completed_orders"] or 0,
-        "pending_orders": stats["pending_orders"] or 0,
-        "rejected_orders": stats["rejected_orders"] or 0,
-        "cancelled_orders": stats["cancelled_orders"] or 0,
+        "total_orders": campus_stats["total_orders"] or 0,
+        "completed_orders": campus_stats["completed_orders"] or 0,
+        "pending_orders": campus_stats["pending_orders"] or 0,
+        "rejected_orders": campus_stats["rejected_orders"] or 0,
+        "cancelled_orders": campus_stats["cancelled_orders"] or 0,
 
         "completed_order_value":
-            stats["completed_order_value"] or 0,
+            campus_stats["completed_order_value"] or 0,
 
         "outlet_stats": outlet_stats,
         "payment_stats": payment_stats,

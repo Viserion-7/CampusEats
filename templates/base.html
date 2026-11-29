@@ -2,60 +2,74 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>{% block title %}CampusEats{% endblock %}</title>
+    <title>{% block title %}CampusEats | IIM Raipur{% endblock %}</title>
 
     {% load static %}
 
-    <link rel="stylesheet"
-          href="{% static 'css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 
 <body>
 
-    <header>
-        <h2>CampusEats</h2>
+    <header class="site-header">
+        <div class="header-inner">
 
-        {% if user.is_authenticated %}
-            <span>{{ user.username }}</span>
+            <a href="{% url 'role_redirect' %}" class="brand">
+                <img src="{% static 'Logov1.png' %}" alt="CampusEats | IIM Raipur" class="brand-logo">
+            </a>
 
-            <form method="post"
-                  action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        {% endif %}
+            {% if user.is_authenticated %}
+                <nav class="main-nav">
+
+                    {% if user.role == 'CUSTOMER' %}
+                        <a href="{% url 'restaurant_list' %}">Restaurants</a>
+                        <a href="{% url 'cart' %}">Cart</a>
+                        <a href="{% url 'my_orders' %}">My Orders</a>
+                    {% endif %}
+
+                </nav>
+
+                <div class="header-account">
+                    <span class="user-label">{{ user.username }}</span>
+
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-button">
+                            Logout
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+
+        </div>
     </header>
 
-    <main>
+    <main class="main-content">
+
         {% if messages %}
-            {% for message in messages %}
-                <div class="message {{ message.tags }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
         {% endif %}
-        {% if user.is_authenticated %}
-            {% if user.role == 'CUSTOMER' %}
-                <a href="{% url 'restaurant_list' %}">
-                    Restaurants
-                </a>
 
-                <a href="{% url 'cart' %}">
-                    Cart
-                </a>
-
-                <a href="{% url 'my_orders' %}">
-                    My Orders
-                </a>
-            {% endif %}
-        {% endif %}
         {% block content %}
         {% endblock %}
+
     </main>
+
+    <footer class="site-footer">
+        <p>CampusEats · IIM Raipur</p>
+    </footer>
 
 </body>
 </html>

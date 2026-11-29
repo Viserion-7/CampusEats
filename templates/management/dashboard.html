@@ -1,236 +1,353 @@
-
 {% extends "base.html" %}
 
+{% block title %}Campus Administration | CampusEats{% endblock %}
+
 {% block content %}
-<div class="container">
 
-    <h1>Campus Administration Dashboard</h1>
-    <p>Campus-wide Food Operations Overview</p>
+<div class="admin-dashboard">
 
-    <div class="dashboard-grid">
+    <!-- Dashboard heading -->
+    <section class="admin-welcome">
+        <div>
+            <span class="eyebrow">CAMPUS MANAGEMENT</span>
+            <h1>Campus Overview</h1>
+            <p>Monitor food operations, payments and outlet performance across IIM Raipur.</p>
+        </div>
+        <div class="admin-date">
+            <span>ADMINISTRATOR</span>
+            <strong>{{ user.username }}</strong>
+        </div>
+    </section>
 
-        <div class="card">
-            <h3>Active Outlets</h3>
-            <h2>{{ total_outlets }}</h2>
+    <!-- Operational KPIs -->
+    <section class="admin-section">
+        <div class="section-heading">
+            <div>
+                <h2>Today's Overview</h2>
+                <p>Campus-wide operational summary</p>
+            </div>
         </div>
 
-        <div class="card">
-            <h3>Today's Orders</h3>
-            <h2>{{ total_orders }}</h2>
-        </div>
+        <div class="admin-kpi-grid">
 
-        <div class="card">
-            <h3>Pending Orders</h3>
-            <h2>{{ pending_orders }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Completed Orders</h3>
-            <h2>{{ completed_orders }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Rejected Orders</h3>
-            <h2>{{ rejected_orders }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Cancelled Orders</h3>
-            <h2>{{ cancelled_orders }}</h2>
-        </div>
-
-    </div>
-
-    <div class="card">
-        <h2>Completed Order Value Today</h2>
-        <h3>₹{{ completed_order_value|default:0 }}</h3>
-    </div>
-
-    <div class="card">
-        <h2>Payment Summary Today</h2>
-
-        <div class="dashboard-grid">
-
-            <div class="card">
-                <h3>Verified Payments</h3>
-                <h2>{{ payment_stats.paid_count|default:0 }}</h2>
+            <div class="admin-kpi">
+                <span class="kpi-label">Active Outlets</span>
+                <strong>{{ total_outlets }}</strong>
+                <span class="kpi-caption">Operating outlets</span>
             </div>
 
-            <div class="card">
-                <h3>Pending Payments</h3>
-                <h2>{{ payment_stats.pending_count|default:0 }}</h2>
+            <div class="admin-kpi">
+                <span class="kpi-label">Today's Orders</span>
+                <strong>{{ total_orders }}</strong>
+                <span class="kpi-caption">Across all outlets</span>
             </div>
 
-            <div class="card">
-                <h3>Failed Payments</h3>
-                <h2>{{ payment_stats.failed_count|default:0 }}</h2>
+            <div class="admin-kpi">
+                <span class="kpi-label">Pending Orders</span>
+                <strong>{{ pending_orders }}</strong>
+                <span class="kpi-caption">Awaiting acceptance</span>
             </div>
 
-            <div class="card">
-                <h3>Refunded Payments</h3>
-                <h2>{{ payment_stats.refunded_count|default:0 }}</h2>
+            <div class="admin-kpi">
+                <span class="kpi-label">Completed Orders</span>
+                <strong>{{ completed_orders }}</strong>
+                <span class="kpi-caption">Successfully fulfilled</span>
+            </div>
+
+            <div class="admin-kpi">
+                <span class="kpi-label">Rejected Orders</span>
+                <strong>{{ rejected_orders }}</strong>
+                <span class="kpi-caption">Rejected by outlets</span>
+            </div>
+
+            <div class="admin-kpi">
+                <span class="kpi-label">Cancelled Orders</span>
+                <strong>{{ cancelled_orders }}</strong>
+                <span class="kpi-caption">Cancelled orders</span>
             </div>
 
         </div>
 
-        <h3>Payment Amounts</h3>
-        <p>
-            Verified amount:
-            <strong>₹{{ payment_stats.verified_amount|default:0 }}</strong>
-        </p>
+        <div class="revenue-banner">
+            <div>
+                <span>COMPLETED ORDER VALUE TODAY</span>
+                <strong>₹{{ completed_order_value|default:0 }}</strong>
+                <p>Value of successfully completed orders</p>
+            </div>
+            <div class="revenue-symbol">₹</div>
+        </div>
+    </section>
 
-        <p>
-            Pending amount:
-            <strong>₹{{ payment_stats.pending_amount|default:0 }}</strong>
-        </p>
+    <!-- Payment analytics -->
+    <section class="admin-section">
+        <div class="section-heading">
+            <div>
+                <h2>Payment Analytics</h2>
+                <p>Today's payment status and collection overview</p>
+            </div>
+        </div>
 
-        <p>
-            Refunded amount:
-            <strong>₹{{ payment_stats.refunded_amount|default:0 }}</strong>
-        </p>
+        <div class="admin-kpi-grid payment-kpi-grid">
 
-        <h3>Payment Method Breakdown</h3>
+            <div class="admin-kpi">
+                <span class="kpi-label">Verified Payments</span>
+                <strong>{{ payment_stats.paid_count|default:0 }}</strong>
+            </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Payment Method</th>
-                    <th>Transactions</th>
-                    <th>Verified Amount</th>
-                </tr>
-            </thead>
+            <div class="admin-kpi">
+                <span class="kpi-label">Pending Payments</span>
+                <strong>{{ payment_stats.pending_count|default:0 }}</strong>
+            </div>
 
-            <tbody>
-                {% for method in payment_methods %}
-                <tr>
-                    <td>{{ method.method }}</td>
-                    <td>{{ method.payment_count }}</td>
-                    <td>₹{{ method.verified_amount|default:0 }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="3">No payment records today.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+            <div class="admin-kpi">
+                <span class="kpi-label">Failed Payments</span>
+                <strong>{{ payment_stats.failed_count|default:0 }}</strong>
+            </div>
 
-    <div class="card">
-        <h2>Peak-Hour Demand Analysis</h2>
-        <p>Top five busiest hours across all outlets (last 7 days)</p>
+            <div class="admin-kpi">
+                <span class="kpi-label">Refunded Payments</span>
+                <strong>{{ payment_stats.refunded_count|default:0 }}</strong>
+            </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Rank</th>
-                    <th>Hour (IST)</th>
-                    <th>Orders Placed</th>
-                </tr>
-            </thead>
+        </div>
 
-            <tbody>
-                {% for slot in peak_hours %}
-                <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td>{{ slot.hour|date:"H:i" }}</td>
-                    <td>{{ slot.order_count }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="3">
-                        No order data available for the last 7 days.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+        <div class="admin-panel-grid">
+            <div class="admin-panel">
+                <h3>Payment Amounts</h3>
 
+                <div class="amount-row">
+                    <span>Verified amount</span>
+                    <strong>₹{{ payment_stats.verified_amount|default:0 }}</strong>
+                </div>
 
-    <div class="card">
-        <h2>Outlet-wise Performance</h2>
-        <p>Daily operational and financial overview</p>
+                <div class="amount-row">
+                    <span>Pending amount</span>
+                    <strong>₹{{ payment_stats.pending_amount|default:0 }}</strong>
+                </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Outlet</th>
-                    <th>Total Orders</th>
-                    <th>Completed</th>
-                    <th>Pending</th>
-                    <th>Rejected</th>
-                    <th>Completed Order Value</th>
-                    <th>Average Order Value</th>
-                </tr>
-            </thead>
+                <div class="amount-row">
+                    <span>Refunded amount</span>
+                    <strong>₹{{ payment_stats.refunded_amount|default:0 }}</strong>
+                </div>
+            </div>
 
-            <tbody>
-                {% for outlet in outlet_stats %}
-                <tr>
-                    <td>{{ outlet.name }}</td>
-                    <td>{{ outlet.total_orders }}</td>
-                    <td>{{ outlet.completed_orders }}</td>
-                    <td>{{ outlet.pending_orders }}</td>
-                    <td>{{ outlet.rejected_orders }}</td>
-                    <td>
-                        ₹{{ outlet.completed_order_value|floatformat:2 }}
-                    </td>
-                    <td>
-                        ₹{{ outlet.average_order_value|floatformat:2 }}
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="7">No active outlets found.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+            <div class="admin-panel">
+                <h3>Payment Method Breakdown</h3>
 
+                <div class="table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Transactions</th>
+                                <th>Verified Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for method in payment_methods %}
+                            <tr>
+                                <td>{{ method.method }}</td>
+                                <td>{{ method.payment_count }}</td>
+                                <td>₹{{ method.verified_amount|default:0 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">No payment records today.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <div class="card">
-        <h2>Top Selling Items Today</h2>
+    <!-- Demand and outlet performance -->
+    <section class="admin-section">
+        <div class="section-heading">
+            <div>
+                <h2>Operational Insights</h2>
+                <p>Demand patterns and outlet-level performance</p>
+            </div>
+        </div>
 
-        {% for item in top_items %}
-            <p>
-                {{ item.item_name }}
-                - {{ item.total_quantity }} sold
-            </p>
-        {% empty %}
-            <p>No completed sales today.</p>
-        {% endfor %}
-    </div>
+        <div class="admin-panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Peak-Hour Demand Analysis</h3>
+                    <p>Five busiest hours across all outlets · Last 7 days</p>
+                </div>
+            </div>
 
-    <div class="card">
-        <h2>Campus-wide Low Stock Alerts</h2>
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Hour (IST)</th>
+                            <th>Orders Placed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in peak_hours %}
+                        <tr>
+                            <td>
+                                <span class="rank-number">{{ forloop.counter }}</span>
+                            </td>
+                            <td>{{ slot.hour|date:"H:i" }}</td>
+                            <td><strong>{{ slot.order_count }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No order data available for the last 7 days.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-        {% for inventory in low_stock_items %}
-            <p>
-                {{ inventory.menu_item.name }}
-                ({{ inventory.menu_item.restaurant.name }})
-                - {{ inventory.quantity }} remaining
-            </p>
-        {% empty %}
-            <p>No low-stock items.</p>
-        {% endfor %}
-    </div>
+        <div class="admin-panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Outlet-wise Performance</h3>
+                    <p>Daily operational and financial overview</p>
+                </div>
+            </div>
 
-    <div class="card">
-        <h2>Recent Campus Orders</h2>
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Outlet</th>
+                            <th>Total Orders</th>
+                            <th>Completed</th>
+                            <th>Pending</th>
+                            <th>Rejected</th>
+                            <th>Completed Value</th>
+                            <th>Average Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for outlet in outlet_stats %}
+                        <tr>
+                            <td><strong>{{ outlet.name }}</strong></td>
+                            <td>{{ outlet.total_orders }}</td>
+                            <td>{{ outlet.completed_orders }}</td>
+                            <td>{{ outlet.pending_orders }}</td>
+                            <td>{{ outlet.rejected_orders }}</td>
+                            <td>₹{{ outlet.completed_order_value|floatformat:2 }}</td>
+                            <td>₹{{ outlet.average_order_value|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">No active outlets found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 
-        {% for order in recent_orders %}
-            <p>
-                Order #{{ order.id }}
-                - {{ order.restaurant.name }}
-                - {{ order.get_status_display }}
-                - ₹{{ order.total_amount }}
-            </p>
-        {% empty %}
-            <p>No orders recorded.</p>
-        {% endfor %}
-    </div>
+    <!-- Sales and inventory -->
+    <section class="admin-section">
+        <div class="section-heading">
+            <div>
+                <h2>Sales & Inventory</h2>
+                <p>Popular items and stock availability</p>
+            </div>
+        </div>
+
+        <div class="admin-panel-grid">
+
+            <div class="admin-panel">
+                <h3>Top Selling Items Today</h3>
+
+                <div class="insight-list">
+                    {% for item in top_items %}
+                    <div class="insight-row">
+                        <div class="insight-name">
+                            <span class="insight-dot"></span>
+                            <strong>{{ item.item_name }}</strong>
+                        </div>
+                        <span class="quantity-label">{{ item.total_quantity }} sold</span>
+                    </div>
+                    {% empty %}
+                    <p class="empty-state">No completed sales today.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="admin-panel">
+                <div class="panel-heading">
+                    <h3>Campus-wide Low Stock Alerts</h3>
+                    <span class="alert-count">{{ low_stock_items|length }}</span>
+                </div>
+
+                <div class="insight-list">
+                    {% for inventory in low_stock_items %}
+                    <div class="insight-row">
+                        <div>
+                            <strong>{{ inventory.menu_item.name }}</strong>
+                            <small>{{ inventory.menu_item.restaurant.name }}</small>
+                        </div>
+                        <span class="stock-warning">
+                            {{ inventory.quantity }} left
+                        </span>
+                    </div>
+                    {% empty %}
+                    <p class="empty-state">No low-stock items. All monitored stock levels are healthy.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Recent orders -->
+    <section class="admin-section">
+        <div class="section-heading">
+            <div>
+                <h2>Recent Campus Orders</h2>
+                <p>Latest order activity across all outlets</p>
+            </div>
+        </div>
+
+        <div class="admin-panel">
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Outlet</th>
+                            <th>Status</th>
+                            <th>Order Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td><strong>#{{ order.id }}</strong></td>
+                            <td>{{ order.restaurant.name }}</td>
+                            <td>
+                                <span class="status-label status-{{ order.status|lower }}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td>₹{{ order.total_amount }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">No orders recorded.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 
 </div>
+
 {% endblock %}
