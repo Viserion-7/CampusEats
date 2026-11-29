@@ -1,10 +1,12 @@
 Activate ENV
+
 Powershell
-.venv\Scripts\Activate.ps1
+`.venv\Scripts\Activate.ps1`
+
 CMD
-.venv\Scripts\activate.bat
+`.venv\Scripts\activate.bat`
 
 adding data
-python manage.py shell
+`python manage.py shell`
 
-python manage.py runserver
+`python manage.py runserver`
