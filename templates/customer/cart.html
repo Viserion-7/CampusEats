@@ -1,61 +1,122 @@
+
 {% extends 'base.html' %}
 
 {% block title %}My Cart | CampusEats{% endblock %}
 
 {% block content %}
+<div class="cart-page">
 
-<h1>Shopping Cart</h1>
+    <div class="cart-heading">
+        <div>
+            <p class="cart-eyebrow">YOUR SELECTION</p>
+            <h1>Your Cart</h1>
+            <p>Review your items before placing your order.</p>
+        </div>
 
-{% for entry in items %}
-
-    <div class="cart-item">
-
-        <h3>{{ entry.item.name }}</h3>
-
-        <p>Price: ₹{{ entry.item.price }}</p>
-
-        <p>Subtotal: ₹{{ entry.subtotal }}</p>
-
-        <form method="post"
-              action="{% url 'update_cart' entry.item.id %}">
-
-            {% csrf_token %}
-
-            <input type="number"
-                   name="quantity"
-                   value="{{ entry.quantity }}"
-                   min="0"
-                   max="20">
-
-            <button type="submit">Update</button>
-
-        </form>
-
+        <a href="{% url 'restaurant_list' %}" class="cart-continue">
+            Continue Shopping
+        </a>
     </div>
 
-{% empty %}
+    {% if items %}
+        <div class="cart-layout">
 
-    <p>Your cart is empty.</p>
+            <section class="cart-items">
+                {% for entry in items %}
+                    <div class="cart-product">
 
-{% endfor %}
+                        {% if entry.item.image %}
+                            <img
+                                src="{{ entry.item.image.url }}"
+                                alt="{{ entry.item.name }}"
+                                class="cart-product-image">
+                        {% else %}
+                            <div class="cart-product-placeholder">
+                                <span>Food</span>
+                            </div>
+                        {% endif %}
 
-<h2>Total: ₹{{ total }}</h2>
+                        <div class="cart-product-details">
+                            <h3>{{ entry.item.name }}</h3>
+                            <p class="cart-unit-price">
+                                ₹{{ entry.item.price }} per item
+                            </p>
 
-{% if items %}
+                            <form method="post"
+                                  action="{% url 'update_cart' entry.item.id %}"
+                                  class="cart-update-form">
+                                {% csrf_token %}
 
-    <a href="{% url 'checkout' %}">
-        <button>Proceed to Checkout</button>
-    </a>
+                                <label for="quantity-{{ entry.item.id }}">
+                                    Quantity
+                                </label>
 
-    <form method="post" action="{% url 'clear_cart' %}">
-        {% csrf_token %}
-        <button type="submit">Clear Cart</button>
-    </form>
+                                <input
+                                    type="number"
+                                    id="quantity-{{ entry.item.id }}"
+                                    name="quantity"
+                                    value="{{ entry.quantity }}"
+                                    min="0"
+                                    max="20">
 
-{% endif %}
+                                <button type="submit" class="cart-update-btn">
+                                    Update
+                                </button>
+                            </form>
+                        </div>
 
-<a href="{% url 'restaurant_list' %}">
-    Continue Shopping
-</a>
+                        <div class="cart-product-total">
+                            <span>Subtotal</span>
+                            <strong>₹{{ entry.subtotal }}</strong>
+                        </div>
 
+                    </div>
+                {% endfor %}
+
+                <form method="post" action="{% url 'clear_cart' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="cart-clear-btn">
+                        Clear Cart
+                    </button>
+                </form>
+            </section>
+
+            <aside class="cart-summary">
+                <h2>Order Summary</h2>
+
+                <div class="cart-summary-row">
+                    <span>Items</span>
+                    <span>{{ items|length }}</span>
+                </div>
+
+                <div class="cart-summary-total">
+                    <span>Total Amount</span>
+                    <strong>₹{{ total }}</strong>
+                </div>
+
+                <a href="{% url 'checkout' %}" class="cart-checkout-btn">
+                    Proceed to Checkout
+                    <span>→</span>
+                </a>
+
+                <p class="cart-summary-note">
+                    Your order will be sent to the selected campus outlet.
+                </p>
+            </aside>
+
+        </div>
+
+    {% else %}
+        <div class="cart-empty">
+            <div class="cart-empty-icon">🛒</div>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added anything yet.</p>
+
+            <a href="{% url 'restaurant_list' %}" class="cart-checkout-btn">
+                Explore Outlets
+            </a>
+        </div>
+    {% endif %}
+
+</div>
 {% endblock %}

@@ -1,27 +1,78 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Order Confirmed | CampusEats{% endblock %}
 
 {% block content %}
+<div class="confirmation-page">
 
-<h1>Order Placed Successfully!</h1>
+    <div class="confirmation-card">
 
-<h2>Pickup Token</h2>
+        <div class="confirmation-success-icon">
+            ✓
+        </div>
 
-<div class="pickup-token">
-    {{ order.pickup_token }}
+        <p class="confirmation-eyebrow">CAMPUS EATS</p>
+        <h1>Order Placed Successfully!</h1>
+        <p class="confirmation-subtitle">
+            Your order has been received by the outlet.
+        </p>
+
+        <div class="confirmation-token-section">
+            <p class="confirmation-token-label">YOUR PICKUP TOKEN</p>
+
+            <div class="confirmation-token">
+                {{ order.pickup_token }}
+            </div>
+
+            <p class="confirmation-token-help">
+                Keep this token safe. Present it at the counter when collecting your order.
+            </p>
+        </div>
+
+        <div class="confirmation-details">
+            <div class="confirmation-detail-row">
+                <span>Order ID</span>
+                <strong>#{{ order.id }}</strong>
+            </div>
+
+            <div class="confirmation-detail-row">
+                <span>Restaurant</span>
+                <strong>{{ order.restaurant.name }}</strong>
+            </div>
+
+            <div class="confirmation-detail-row">
+                <span>Order Total</span>
+                <strong>₹{{ order.total_amount }}</strong>
+            </div>
+
+            <div class="confirmation-detail-row">
+                <span>Order Status</span>
+                <strong class="confirmation-status">
+                    {{ order.get_status_display }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="confirmation-notice">
+            <strong>What's next?</strong>
+            <p>
+                The restaurant will review and process your order.
+                You can track its progress from My Orders.
+            </p>
+        </div>
+
+        <div class="confirmation-actions">
+            <a href="{% url 'my_orders' %}" class="confirmation-primary-btn">
+                View My Orders
+            </a>
+
+            <a href="{% url 'restaurant_list' %}" class="confirmation-secondary-btn">
+                Order More Food
+            </a>
+        </div>
+
+    </div>
+
 </div>
-
-<p>Order ID: #{{ order.id }}</p>
-
-<p>Restaurant: {{ order.restaurant.name }}</p>
-
-<p>Total: ₹{{ order.total_amount }}</p>
-
-<p>Status: {{ order.get_status_display }}</p>
-
-<a href="{% url 'my_orders' %}">
-    View My Orders
-</a>
-
 {% endblock %}

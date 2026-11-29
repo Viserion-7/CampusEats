@@ -1,37 +1,85 @@
+
 {% extends 'base.html' %}
 
 {% block title %}My Orders | CampusEats{% endblock %}
 
 {% block content %}
+<div class="my-orders-page">
 
-<h1>My Orders</h1>
+    <div class="my-orders-heading">
+        <div>
+            <p class="orders-eyebrow">YOUR ACTIVITY</p>
+            <h1>My Orders</h1>
+            <p>Track your orders and view your pickup details.</p>
+        </div>
 
-{% for order in orders %}
-
-    <div class="order-card">
-
-        <h3>Order #{{ order.id }}</h3>
-
-        <p>{{ order.restaurant.name }}</p>
-
-        <p>Amount: ₹{{ order.total_amount }}</p>
-
-        <p>Status: {{ order.get_status_display }}</p>
-
-        <p>Pickup Token: {{ order.pickup_token }}</p>
-
-        <p>{{ order.created_at }}</p>
-
+        <a href="{% url 'restaurant_list' %}" class="orders-new-btn">
+            + Order More Food
+        </a>
     </div>
 
-{% empty %}
+    {% for order in orders %}
+        <article class="customer-order-card">
 
-    <p>You haven't placed any orders yet.</p>
+            <div class="customer-order-header">
+                <div>
+                    <span class="customer-order-id">ORDER #{{ order.id }}</span>
+                    <h3>{{ order.restaurant.name }}</h3>
+                    <p>{{ order.created_at|date:"d M Y, h:i A" }}</p>
+                </div>
 
-{% endfor %}
+                <span class="order-status status-{{ order.status|lower }}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
 
-<a href="{% url 'restaurant_list' %}">
-    Order More Food
-</a>
+            <div class="customer-order-info">
+                <div>
+                    <span>Order Amount</span>
+                    <strong>₹{{ order.total_amount }}</strong>
+                </div>
 
+                <div>
+                    <span>Pickup Token</span>
+                    <strong class="customer-order-token">
+                        {{ order.pickup_token }}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="customer-order-footer">
+                {% if order.status == "READY" %}
+                    <p class="order-ready-message">
+                        Your order is ready! Please visit the outlet for pickup.
+                    </p>
+                {% elif order.status == "COMPLETED" %}
+                    <p class="order-completed-message">
+                        This order has been successfully completed.
+                    </p>
+                {% elif order.status == "REJECTED" %}
+                    <p class="order-rejected-message">
+                        This order was rejected by the outlet.
+                    </p>
+                {% elif order.status == "CANCELLED" %}
+                    <p>This order was cancelled.</p>
+                {% else %}
+                    <p>We'll update your order as it progresses.</p>
+                {% endif %}
+            </div>
+
+        </article>
+
+    {% empty %}
+        <div class="orders-empty">
+            <div class="orders-empty-icon">🧾</div>
+            <h2>No orders yet</h2>
+            <p>Your placed orders will appear here.</p>
+
+            <a href="{% url 'restaurant_list' %}" class="orders-new-btn">
+                Explore Outlets
+            </a>
+        </div>
+    {% endfor %}
+
+</div>
 {% endblock %}

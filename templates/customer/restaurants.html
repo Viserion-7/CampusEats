@@ -1,36 +1,94 @@
-{% extends 'base.html' %}
 
-{% block title %}Restaurants | CampusEats{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Explore Restaurants | CampusEats{% endblock %}
 
 {% block content %}
 
-<h1>Campus Restaurants</h1>
+<div class="customer-page">
 
-<p>Choose an outlet to explore its menu.</p>
+    <!-- Welcome section -->
+    <section class="customer-hero">
 
-<div class="restaurant-grid">
+        <div class="customer-hero-content">
+            <h1>Good food, just around campus.</h1>
 
-    {% for restaurant in restaurants %}
+            <p>
+                Explore campus outlets and find something delicious to enjoy.
+            </p>
+        </div>
 
-        <div class="restaurant-card">
+        <a href="{% url 'cart' %}" class="customer-cart-button">
+            <span>View Cart</span>
+            <span class="cart-arrow">→</span>
+        </a>
 
-            <h2>{{ restaurant.name }}</h2>
+    </section>
 
-            <p>{{ restaurant.description }}</p>
+    <!-- Restaurant listings -->
+    <section class="customer-section">
 
-            <p>{{ restaurant.location }}</p>
-
-            <a href="{% url 'restaurant_menu' restaurant.id %}">
-                Explore Menu
-            </a>
+        <div class="customer-section-heading">
+            <div class="outlet-heading">
+                <h2>Explore Outlets</h2>
+                <span class="outlet-count">
+                    {{ restaurants|length }} outlets
+                </span>
+            </div>
 
         </div>
 
-    {% empty %}
+        <div class="restaurant-grid">
 
-        <p>No restaurants are currently available.</p>
+            {% for restaurant in restaurants %}
 
-    {% endfor %}
+            <article class="restaurant-card customer-restaurant-card">
+
+                <!-- Restaurant image -->
+                <div class="restaurant-photo">
+                    <img
+                        src="{% static 'images/outlets/' %}restaurant_{{ restaurant.id }}.png"
+                        alt="{{ restaurant.name }}"
+                        onerror="this.style.display='none';"
+                    >
+                </div>
+
+                <div class="restaurant-card-content">
+
+                    <h2>{{ restaurant.name }}</h2>
+
+                    <p class="restaurant-description">
+                        {{ restaurant.description|default:"Discover the menu and explore available food options." }}
+                    </p>
+
+                    <p class="restaurant-location">
+                        <span>⌖</span>
+                        {{ restaurant.location }}
+                    </p>
+
+                    <a href="{% url 'restaurant_menu' restaurant.id %}"
+                       class="restaurant-explore-link">
+                        Explore Menu
+                        <span>→</span>
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% empty %}
+
+            <div class="customer-empty-state">
+                <h2>No outlets available</h2>
+                <p>There are currently no active campus restaurants.</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
 
 </div>
 

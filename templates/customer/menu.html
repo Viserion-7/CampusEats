@@ -1,58 +1,116 @@
+
 {% extends 'base.html' %}
 
-{% block title %}{{ restaurant.name }} | CampusEats{% endblock %}
+{% block title %}{{ restaurant.name }} Menu | CampusEats{% endblock %}
 
 {% block content %}
 
-<h1>{{ restaurant.name }}</h1>
+<div class="customer-page">
 
-<p>{{ restaurant.description }}</p>
+    <!-- Restaurant heading -->
+    <section class="menu-hero">
+        <div>
+            <span class="eyebrow">CAMPUS DINING</span>
+            <h1>{{ restaurant.name }}</h1>
+            <p>{{ restaurant.description }}</p>
 
-<h2>Menu</h2>
+            <span class="menu-location">
+                ⌖ {{ restaurant.location }}
+            </span>
+        </div>
 
-<div class="menu-grid">
+        <a href="{% url 'cart' %}" class="customer-cart-button">
+            View Cart <span>→</span>
+        </a>
+    </section>
 
-    {% for item in menu_items %}
+    <!-- Menu heading -->
+    <section class="customer-section">
 
-        <div class="menu-card">
+        <div class="customer-section-heading">
+            <div>
+                <h2>Our Menu</h2>
+                <p>Find something you'll love.</p>
+            </div>
 
-            {% if item.image %}
-                <img src="{{ item.image.url }}"
-                     alt="{{ item.name }}"
-                     width="150">
-            {% endif %}
+            <span class="outlet-count">
+                {{ menu_items|length }} items
+            </span>
+        </div>
 
-            <h3>{{ item.name }}</h3>
+        <div class="menu-grid customer-menu-grid">
 
-            <p>{{ item.description }}</p>
+            {% for item in menu_items %}
 
-            <p>₹{{ item.price }}</p>
+            <article class="menu-card customer-menu-card">
 
-            <form method="post"
-                  action="{% url 'add_to_cart' item.id %}">
+                <div class="menu-item-image">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}"
+                             alt="{{ item.name }}">
+                    {% else %}
+                        <div class="menu-image-placeholder">
+                            <span>CampusEats</span>
+                        </div>
+                    {% endif %}
+                </div>
 
-                {% csrf_token %}
+                <div class="menu-item-content">
 
-                <input type="number"
-                       name="quantity"
-                       value="1"
-                       min="1"
-                       max="20">
+                    <h3>{{ item.name }}</h3>
 
-                <button type="submit">Add to Cart</button>
+                    <p class="menu-item-description">
+                        {{ item.description|default:"Freshly prepared and ready to enjoy." }}
+                    </p>
 
-            </form>
+                    <div class="menu-item-footer">
+
+                        <strong class="menu-item-price">
+                            ₹{{ item.price }}
+                        </strong>
+
+                        <form method="post"
+                              action="{% url 'add_to_cart' item.id %}"
+                              class="add-cart-form">
+
+                            {% csrf_token %}
+
+                            <input type="number"
+                                   name="quantity"
+                                   value="1"
+                                   min="1"
+                                   max="20"
+                                   aria-label="Quantity for {{ item.name }}">
+
+                            <button type="submit">
+                                Add +
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% empty %}
+
+            <div class="customer-empty-state">
+                <h2>Menu coming soon</h2>
+                <p>This outlet currently has no available menu items.</p>
+            </div>
+
+            {% endfor %}
 
         </div>
 
-    {% empty %}
+    </section>
 
-        <p>No menu items available.</p>
-
-    {% endfor %}
+    <div class="menu-bottom-link">
+        <a href="{% url 'restaurant_list' %}">← Back to all outlets</a>
+    </div>
 
 </div>
-
-<a href="{% url 'cart' %}">View Cart</a>
 
 {% endblock %}

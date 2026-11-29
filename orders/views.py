@@ -165,12 +165,44 @@ def clear_cart(request):
     return redirect('cart')
 
 @role_required(User.Role.CUSTOMER)
-def checkout(request):
 
+def checkout(request):
     cart = request.session.get('cart', {})
 
     if not cart:
         messages.error(request, 'Your cart is empty.')
+        return redirect('cart')
+
+    # Build cart details for the checkout summary
+    items = []
+    total = 0
+
+    for item_id, quantity in cart.items():
+        try:
+            menu_item = MenuItem.objects.get(
+                id=item_id,
+                is_available=True
+            )
+
+            quantity = int(quantity)
+
+            if quantity <= 0 or quantity > 20:
+                continue
+
+            subtotal = menu_item.price * quantity
+            total += subtotal
+
+            items.append({
+                'item': menu_item,
+                'quantity': quantity,
+                'subtotal': subtotal,
+            })
+
+        except (MenuItem.DoesNotExist, ValueError, TypeError):
+            continue
+
+    if not items:
+        messages.error(request, 'Your cart has no valid items.')
         return redirect('cart')
 
     if request.method == 'POST':
@@ -206,9 +238,12 @@ def checkout(request):
 
     return render(
         request,
-        'customer/checkout.html'
+        'customer/checkout.html',
+        {
+            'items': items,
+            'total': total,
+        }
     )
-
 
 @role_required(User.Role.CUSTOMER)
 def order_success(request, order_id):

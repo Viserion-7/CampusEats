@@ -90,11 +90,7 @@ def user_logout(request):
 
 @role_required(User.Role.CUSTOMER)
 def customer_dashboard(request):
-
-    return render(
-        request,
-        'customer/dashboard.html'
-    )
+    return redirect("restaurant_list")
 
 # Role Restriciton
 

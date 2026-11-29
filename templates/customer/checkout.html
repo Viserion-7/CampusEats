@@ -1,38 +1,78 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Checkout | CampusEats{% endblock %}
 
 {% block content %}
+<div class="checkout-page">
 
-<h1>Checkout</h1>
+    <div class="checkout-heading">
+        <p class="checkout-eyebrow">ALMOST THERE</p>
+        <h1>Checkout</h1>
+        <p>Choose how you would like to pay for your order.</p>
+    </div>
 
-<p>Confirm your payment method.</p>
+    <div class="checkout-layout">
 
-<form method="post">
+        <section class="checkout-payment">
+            <h2>Payment Method</h2>
 
-    {% csrf_token %}
+            <form method="post">
+                {% csrf_token %}
 
-    <label for="payment_method">Payment Method</label>
+                <label class="payment-option">
+                    <input type="radio"
+                           name="payment_method"
+                           value="CASH"
+                           required>
+                    <span class="payment-option-content">
+                        <strong>Cash at Counter</strong>
+                        <small>Pay in cash when you collect your order.</small>
+                    </span>
+                </label>
 
-    <select name="payment_method"
-            id="payment_method"
-            required>
+                <label class="payment-option">
+                    <input type="radio"
+                           name="payment_method"
+                           value="UPI_COUNTER"
+                           required>
+                    <span class="payment-option-content">
+                        <strong>UPI at Counter</strong>
+                        <small>Pay using UPI when you collect your order.</small>
+                    </span>
+                </label>
 
-        <option value="">Select payment method</option>
+                <div class="checkout-notice">
+                    <strong>Payment verification</strong>
+                    <p>Your payment will remain pending until the restaurant confirms receipt.</p>
+                </div>
 
-        <option value="CASH">Cash at Counter</option>
+                <button type="submit" class="checkout-place-btn">
+                    Place Order
+                    <span>→</span>
+                </button>
+            </form>
+        </section>
 
-        <option value="UPI_COUNTER">UPI at Counter</option>
+        <aside class="checkout-summary">
+            <h2>Order Summary</h2>
 
-    </select>
+            {% for entry in items %}
+                <div class="checkout-summary-item">
+                    <div>
+                        <strong>{{ entry.item.name }}</strong>
+                        <small>Qty: {{ entry.quantity }}</small>
+                    </div>
+                    <span>₹{{ entry.subtotal }}</span>
+                </div>
+            {% endfor %}
 
-    <p>
-        Payment will be recorded as pending until
-        the restaurant verifies it.
-    </p>
+            <div class="checkout-total">
+                <span>Total Amount</span>
+                <strong>₹{{ total }}</strong>
+            </div>
+        </aside>
 
-    <button type="submit">Place Order</button>
-
-</form>
-
+    </div>
+</div>
 {% endblock %}
