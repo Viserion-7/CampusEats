@@ -11,6 +11,10 @@ adding data
 
 `python manage.py runserver`
 
+Added Manager Setup in 
+
+`python manage.py setup_managers`
+
 **Phase 1: Project Setup & Database Architecture**
 
 Django setup, SQLite configuration, database models and migrations.
