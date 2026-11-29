@@ -1,7 +1,7 @@
 from functools import wraps
 
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.shortcuts import redirect
 
 
 def role_required(*allowed_roles):
@@ -13,7 +13,7 @@ def role_required(*allowed_roles):
         def wrapper(request, *args, **kwargs):
 
             if request.user.role not in allowed_roles:
-                raise PermissionDenied
+                return redirect('role_redirect')
 
             return view_func(request, *args, **kwargs)
 

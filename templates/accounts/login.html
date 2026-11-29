@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | CampusEats{% endblock %}
+
+{% block content %}
+
+<h1>Welcome Back</h1>
+
+<p>Login to your CampusEats account.</p>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Login</button>
+
+</form>
+
+<p>
+    New student?
+    <a href="{% url 'register' %}">Create an account</a>
+</p>
+
+{% endblock %}
