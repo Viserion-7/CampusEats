@@ -1,0 +1,185 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="page-header">
+        <h1>Student Debt Details</h1>
+        <p>{{ restaurant.name }}</p>
+    </div>
+
+    <section class="debt-overview">
+        <div class="debt-total-card">
+            <span>Student</span>
+            <h2>{{ student.get_full_name|default:student.username }}</h2>
+            <p>Roll Number: {{ student.student_id }}</p>
+        </div>
+
+        <div class="debt-total-card">
+            <span>Outstanding Balance</span>
+            <h2>₹{{ balance|floatformat:2 }}</h2>
+        </div>
+    </section>
+
+    <section class="debt-section">
+        <h2>Record Repayment</h2>
+
+        {% if balance > 0 %}
+            <form method="POST" id="repayment-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="amount">Repayment Amount (₹)</label>
+                    <input
+                        type="number"
+                        id="amount"
+                        name="amount"
+                        min="0.01"
+                        max="{{ balance }}"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="payment_method">Payment Method</label>
+                    <select id="payment_method" name="payment_method" required>
+                        <option value="">Select method</option>
+                        <option value="CASH">Cash</option>
+                        <option value="UPI">UPI</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="note">Note (Optional)</label>
+                    <input
+                        type="text"
+                        id="note"
+                        name="note"
+                        maxlength="255"
+                        placeholder="Optional repayment note"
+                    >
+                </div>
+
+                <button type="button" id="review-repayment">
+                    Approve Payment
+                </button>
+            </form>
+        {% else %}
+            <p>This student has no outstanding debt at your restaurant.</p>
+        {% endif %}
+    </section>
+
+    <section class="debt-section">
+        <h2>Transaction History</h2>
+
+        {% if transactions %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Transaction</th>
+                            <th>Order</th>
+                            <th>Payment Method</th>
+                            <th>Recorded By</th>
+                            <th>Note</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td>{{ transaction.created_at|date:"d M Y, h:i A" }}</td>
+                                <td>{{ transaction.get_transaction_type_display }}</td>
+                                <td>
+                                    {% if transaction.order %}
+                                        #{{ transaction.order.id }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ transaction.get_payment_method_display|default:"-" }}
+                                </td>
+                                <td>
+                                    {% if transaction.recorded_by %}
+                                        {{ transaction.recorded_by.get_full_name|default:transaction.recorded_by.username }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ transaction.note|default:"-" }}</td>
+                                <td>
+                                    {% if transaction.transaction_type == "DEBT" %}
+                                        +₹{{ transaction.amount|floatformat:2 }}
+                                    {% else %}
+                                        -₹{{ transaction.amount|floatformat:2 }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No transactions found.</p>
+        {% endif %}
+    </section>
+</div>
+
+{% if balance > 0 %}
+<dialog id="repayment-confirmation">
+    <h2>Confirm Repayment</h2>
+
+    <p><strong>Student:</strong> {{ student.get_full_name|default:student.username }}</p>
+    <p><strong>Roll Number:</strong> {{ student.student_id }}</p>
+    <p><strong>Restaurant:</strong> {{ restaurant.name }}</p>
+    <p><strong>Outstanding Balance:</strong> ₹{{ balance|floatformat:2 }}</p>
+    <p><strong>Repayment Amount:</strong> ₹<span id="confirm-amount"></span></p>
+    <p><strong>Payment Method:</strong> <span id="confirm-method"></span></p>
+
+    <button type="button" id="cancel-repayment">Go Back</button>
+    <button type="button" id="confirm-repayment">Confirm Repayment</button>
+</dialog>
+
+<script>
+    const repaymentForm = document.getElementById("repayment-form");
+    const confirmationDialog = document.getElementById("repayment-confirmation");
+
+    document.getElementById("review-repayment").addEventListener("click", function () {
+        const amount = document.getElementById("amount").value;
+        const method = document.getElementById("payment_method").value;
+        const amountInput = document.getElementById("amount");
+
+        if (!repaymentForm.reportValidity()) {
+            return;
+        }
+
+        if (Number(amount) > Number(amountInput.max) || Number(amount) <= 0) {
+            alert("Enter a valid repayment amount within the outstanding balance.");
+            return;
+        }
+
+        document.getElementById("confirm-amount").textContent =
+            Number(amount).toFixed(2);
+
+        document.getElementById("confirm-method").textContent =
+            method === "CASH" ? "Cash" : "UPI";
+
+        confirmationDialog.showModal();
+    });
+
+    document.getElementById("cancel-repayment").addEventListener("click", function () {
+        confirmationDialog.close();
+    });
+
+    document.getElementById("confirm-repayment").addEventListener("click", function () {
+        repaymentForm.requestSubmit();
+    });
+</script>
+{% endif %}
+
+{% endblock %}

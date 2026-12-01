@@ -1,0 +1,107 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="page-header">
+        <h1>Student Debt Profile</h1>
+        <p>Complete debt overview across campus restaurants.</p>
+    </div>
+
+    <section class="debt-overview">
+        <div class="debt-total-card">
+            <span>Student Name</span>
+            <h2>{{ student.get_full_name|default:student.username }}</h2>
+            <p>Roll Number: {{ student.student_id }}</p>
+        </div>
+
+        <div class="debt-total-card">
+            <span>Total Outstanding Debt</span>
+            <h2>₹{{ total_outstanding|floatformat:2 }}</h2>
+        </div>
+    </section>
+
+    <section class="debt-section">
+        <h2>Restaurant-wise Outstanding</h2>
+
+        {% if restaurant_balances %}
+            <div class="debt-restaurant-list">
+                {% for item in restaurant_balances %}
+                    <div class="debt-restaurant-card">
+                        <a href="{% url 'admin_student_restaurant_history' student.student_id item.restaurant.id %}">
+                            {{ item.restaurant.name }}
+                        </a>
+                        <strong>₹{{ item.balance|floatformat:2 }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>This student has no outstanding debt across campus.</p>
+        {% endif %}
+    </section>
+
+    <section class="debt-section">
+        <h2>Complete Transaction History</h2>
+
+        {% if transactions %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Restaurant</th>
+                            <th>Transaction</th>
+                            <th>Order</th>
+                            <th>Payment Method</th>
+                            <th>Recorded By</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td>{{ transaction.created_at|date:"d M Y, h:i A" }}</td>
+                                <td>{{ transaction.restaurant.name }}</td>
+                                <td>{{ transaction.get_transaction_type_display }}</td>
+                                <td>
+                                    {% if transaction.order %}
+                                        #{{ transaction.order.id }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ transaction.get_payment_method_display|default:"-" }}
+                                </td>
+                                <td>
+                                    {% if transaction.recorded_by %}
+                                        {{ transaction.recorded_by.get_full_name|default:transaction.recorded_by.username }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if transaction.transaction_type == "DEBT" %}
+                                        <strong>+₹{{ transaction.amount|floatformat:2 }}</strong>
+                                    {% else %}
+                                        <strong>-₹{{ transaction.amount|floatformat:2 }}</strong>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No debt transactions found.</p>
+        {% endif %}
+    </section>
+
+    <a href="{% url 'admin_debts' %}" class="btn btn-secondary">
+        Back to Campus Debt Overview
+    </a>
+
+</div>
+{% endblock %}

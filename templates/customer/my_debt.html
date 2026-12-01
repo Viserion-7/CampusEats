@@ -1,0 +1,113 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Debt | CampusEats{% endblock %}
+
+{% block content %}
+<div class="debt-page">
+
+    <div class="debt-heading">
+        <span class="debt-eyebrow">CAMPUS EATS · STUDENT ACCOUNT</span>
+        <h1>My Debt</h1>
+        <p>Keep track of your campus food credit and repayment history.</p>
+    </div>
+
+    <!-- Total outstanding -->
+    <section class="debt-total-card">
+        <span>TOTAL OUTSTANDING</span>
+        <h2>₹{{ total_outstanding|floatformat:2 }}</h2>
+        <p>Your current unpaid balance across campus outlets.</p>
+    </section>
+
+    <!-- Restaurant balances -->
+    <section class="debt-section">
+        <div class="debt-section-heading">
+            <h2>Outstanding by Restaurant</h2>
+            <p>See how much you owe at each campus outlet.</p>
+        </div>
+
+        {% if restaurant_balances %}
+            <div class="debt-restaurant-list">
+                {% for item in restaurant_balances %}
+                    <div class="debt-restaurant-card">
+                        <span>{{ item.name }}</span>
+                        <strong>₹{{ item.balance|floatformat:2 }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="debt-empty">
+                <h3>You're all settled!</h3>
+                <p>You have no outstanding debt at any campus restaurant.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Transaction history -->
+    <section class="debt-section">
+        <div class="debt-section-heading">
+            <h2>Transaction History</h2>
+            <p>A complete record of your debt additions, repayments and reversals.</p>
+        </div>
+
+        {% if transactions %}
+            <div class="debt-history-panel">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Restaurant</th>
+                                <th>Transaction</th>
+                                <th>Order</th>
+                                <th>Method</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for transaction in transactions %}
+                                <tr>
+                                    <td>{{ transaction.created_at|date:"d M Y, h:i A" }}</td>
+                                    <td>{{ transaction.restaurant.name }}</td>
+                                    <td>{{ transaction.get_transaction_type_display }}</td>
+                                    <td>
+                                        {% if transaction.order %}
+                                            #{{ transaction.order.id }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if transaction.payment_method %}
+                                            {{ transaction.get_payment_method_display }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if transaction.transaction_type == "DEBT" %}
+                                            <strong class="debt-credit">
+                                                +₹{{ transaction.amount|floatformat:2 }}
+                                            </strong>
+                                        {% else %}
+                                            <strong class="debt-debit">
+                                                −₹{{ transaction.amount|floatformat:2 }}
+                                            </strong>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="debt-empty">
+                <p>No debt transactions found.</p>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

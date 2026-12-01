@@ -31,8 +31,13 @@
                         <a href="{% url 'restaurant_list' %}">Restaurants</a>
                         <a href="{% url 'cart' %}">Cart</a>
                         <a href="{% url 'my_orders' %}">My Orders</a>
-                    {% endif %}
+                        <a href="{% url 'my_debt' %}">My Debt</a>
 
+                    {% elif user.role == 'RESTAURANT_MANAGER' %}
+                        <a href="{% url 'manager_debts' %}">Student Debts</a>
+                    {% elif user.role == 'CAMPUS_ADMIN' %}
+                    <a href="{% url 'admin_debts' %}">Campus Debts</a>
+                    {% endif %}
                 </nav>
 
                 <div class="header-account">

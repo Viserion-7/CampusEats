@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>Student Debts</h1>
+        <p>View outstanding student balances for your restaurant.</p>
+    </div>
+
+    <section class="debt-section">
+        <form method="GET" class="debt-search-form">
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search by roll number or student name"
+            >
+            <button type="submit">Search</button>
+
+            {% if search_query %}
+                <a href="{% url 'manager_debts' %}">Clear</a>
+            {% endif %}
+        </form>
+    </section>
+
+    <section class="debt-section">
+        <h2>Outstanding Student Balances</h2>
+
+        {% if accounts %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Roll Number</th>
+                            <th>Restaurant</th>
+                            <th>Outstanding</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for account in accounts %}
+                            <tr>
+                                <td>
+                                    {% if account.student.student_id %}
+                                        <a href="{% url 'manager_student_debt' account.student.student_id %}">
+                                            {{ account.student.get_full_name|default:account.student.username }}
+                                        </a>
+                                    {% else %}
+                                        {{ account.student.get_full_name|default:account.student.username }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ account.student.student_id|default:"-" }}</td>
+                                <td>{{ account.restaurant.name }}</td>
+                                <td>
+                                    <strong>
+                                        ₹{{ account.balance|floatformat:2 }}
+                                    </strong>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>
+                {% if search_query %}
+                    No outstanding debts found for "{{ search_query }}".
+                {% else %}
+                    No students currently have outstanding debt at your restaurant.
+                {% endif %}
+            </p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

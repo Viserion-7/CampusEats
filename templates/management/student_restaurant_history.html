@@ -1,0 +1,159 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="page-header">
+        <h1>{{ student.get_full_name|default:student.username }}</h1>
+        <p>
+            Roll Number: {{ student.student_id }} |
+            Restaurant: {{ restaurant.name }}
+        </p>
+    </div>
+
+    <section class="debt-overview">
+        <div class="debt-total-card">
+            <span>Outstanding at {{ restaurant.name }}</span>
+            <h2>₹{{ balance|floatformat:2 }}</h2>
+        </div>
+    </section>
+
+    <section class="debt-section">
+        <h2>Last 10 Orders</h2>
+
+        {% if orders %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Order Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.created_at|date:"d M Y, h:i A" }}</td>
+                                <td>₹{{ order.total_amount|floatformat:2 }}</td>
+                                <td>{{ order.get_status_display }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No orders found at this restaurant.</p>
+        {% endif %}
+    </section>
+
+    <section class="debt-section">
+        <h2>Complete Debt Transaction History</h2>
+
+        {% if transactions %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Transaction</th>
+                            <th>Order</th>
+                            <th>Payment Method</th>
+                            <th>Recorded By</th>
+                            <th>Note</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td>{{ transaction.created_at|date:"d M Y, h:i A" }}</td>
+                                <td>{{ transaction.get_transaction_type_display }}</td>
+                                <td>
+                                    {% if transaction.order %}
+                                        #{{ transaction.order.id }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ transaction.get_payment_method_display|default:"-" }}
+                                </td>
+                                <td>
+                                    {% if transaction.recorded_by %}
+                                        {{ transaction.recorded_by.get_full_name|default:transaction.recorded_by.username }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ transaction.note|default:"-" }}</td>
+                                <td>
+                                    {% if transaction.transaction_type == "DEBT" %}
+                                        <strong>+₹{{ transaction.amount|floatformat:2 }}</strong>
+                                    {% else %}
+                                        <strong>-₹{{ transaction.amount|floatformat:2 }}</strong>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No debt transactions found.</p>
+        {% endif %}
+    </section>
+
+    <section class="debt-section">
+        <h2>Repayment and Reversal History</h2>
+
+        {% if repayment_history %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Recorded By</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for transaction in repayment_history %}
+                            <tr>
+                                <td>{{ transaction.created_at|date:"d M Y, h:i A" }}</td>
+                                <td>{{ transaction.get_transaction_type_display }}</td>
+                                <td>-₹{{ transaction.amount|floatformat:2 }}</td>
+                                <td>
+                                    {{ transaction.get_payment_method_display|default:"-" }}
+                                </td>
+                                <td>
+                                    {% if transaction.recorded_by %}
+                                        {{ transaction.recorded_by.get_full_name|default:transaction.recorded_by.username }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No repayments or reversals recorded.</p>
+        {% endif %}
+    </section>
+
+    <a href="{% url 'admin_student_debt' student.student_id %}" class="btn btn-secondary">
+        Back to Student Debt Profile
+    </a>
+
+</div>
+{% endblock %}
