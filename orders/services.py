@@ -8,10 +8,11 @@ from accounts.models import User
 from menu.models import MenuItem
 from restaurants.models import Restaurant
 from inventory.models import Inventory, InventoryMovement
-
+from debts.models import DebtTransaction
 from .models import Order, OrderItem, OrderStatusHistory
-from payments.models import Payment
 
+from payments.models import Payment
+from debts.services import record_debt, record_debt_reversal
 
 @transaction.atomic
 def create_order(customer, cart, payment_method):
@@ -136,12 +137,25 @@ def create_order(customer, cart, payment_method):
     )
 
     # Create payment record.
+    payment_status = (
+        Payment.Status.DEFERRED
+        if payment_method == Payment.Method.DEBT
+        else Payment.Status.PENDING
+    )
+
     Payment.objects.create(
         order=order,
         amount=total,
         method=payment_method,
-        status=Payment.Status.PENDING
+        status=payment_status
     )
+
+    if payment_method == Payment.Method.DEBT:
+        record_debt(
+            student=customer,
+            restaurant=restaurant,
+            order=order
+        )
 
     return order
 
@@ -206,6 +220,15 @@ def update_order_status(order_id, manager, new_status, note=""):
     order.status = new_status
     order.save(update_fields=["status", "updated_at"])
 
+    if new_status == Order.Status.REJECTED:
+        payment = Payment.objects.filter(order=order).first()
+
+        if payment and payment.method == Payment.Method.DEBT:
+            record_debt_reversal(
+                order=order,
+                manager=manager
+            )
+
     OrderStatusHistory.objects.create(
         order=order,
         status=new_status,
@@ -247,10 +270,22 @@ def verify_pickup_token(order_id, manager, submitted_token):
     
     payment = Payment.objects.get(order=order)
 
-    if payment.status != Payment.Status.PAID:
-        raise ValidationError(
-            "Payment must be verified before completing pickup."
-        )
+    if payment.method == Payment.Method.DEBT:
+        debt_recorded = DebtTransaction.objects.filter(
+            order=order,
+            transaction_type=DebtTransaction.TransactionType.DEBT
+        ).exists()
+
+        debt_reversed = DebtTransaction.objects.filter(
+            order=order,
+            transaction_type=DebtTransaction.TransactionType.REVERSAL
+        ).exists()
+
+        if not debt_recorded or debt_reversed:
+            raise ValueError("Valid debt record not found for this order.")
+
+    elif payment.status != Payment.Status.PAID:
+        raise ValueError("Payment must be verified before pickup.")
     
     order.status = Order.Status.COMPLETED
     order.save(update_fields=["status", "updated_at"])

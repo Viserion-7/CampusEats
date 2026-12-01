@@ -8,12 +8,14 @@ class Payment(models.Model):
         CASH = 'CASH', 'Cash'
         UPI_COUNTER = 'UPI_COUNTER', 'UPI at Counter'
         ONLINE = 'ONLINE', 'Online Payment'
+        DEBT = 'DEBT', 'Add to Debt'
 
     class Status(models.TextChoices):
         PENDING = 'PENDING', 'Pending'
         PAID = 'PAID', 'Paid'
         FAILED = 'FAILED', 'Failed'
         REFUNDED = 'REFUNDED', 'Refunded'
+        DEFERRED = 'DEFERRED', 'Added to Debt'
 
     order = models.OneToOneField(
         Order,

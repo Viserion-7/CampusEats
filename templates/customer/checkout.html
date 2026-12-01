@@ -42,9 +42,21 @@
                     </span>
                 </label>
 
+                <label class="payment-option">
+                    <input type="radio"
+                        name="payment_method"
+                        value="DEBT"
+                        required>
+                    <span class="payment-option-content">
+                        <strong>Add to Debt</strong>
+                        <small>Add this order amount to your outstanding balance. Repay later at the restaurant counter using Cash or UPI.</small>
+                    </span>
+                </label>
+
                 <div class="checkout-notice">
                     <strong>Payment verification</strong>
-                    <p>Your payment will remain pending until the restaurant confirms receipt.</p>
+                    <p>Cash and UPI payments will be verified by the restaurant. Debt orders will be added to your outstanding balance.</p>
+
                 </div>
 
                 <button type="submit" class="checkout-place-btn">
@@ -71,6 +83,31 @@
                 <span>Total Amount</span>
                 <strong>₹{{ total }}</strong>
             </div>
+
+            {% if current_debt > 0 %}
+                <div class="checkout-debt-summary">
+                    <h3>Debt Summary</h3>
+
+                    <div>
+                        <span>Existing Debt at {{ restaurant.name }}</span>
+                        <strong>₹{{ current_debt|floatformat:2 }}</strong>
+                    </div>
+
+                    <div>
+                        <span>This Order</span>
+                        <strong>₹{{ total|floatformat:2 }}</strong>
+                    </div>
+
+                    <div class="checkout-debt-projected">
+                        <span>Projected Debt</span>
+                        <strong>₹{{ projected_debt|floatformat:2 }}</strong>
+                    </div>
+
+                    <small>
+                        Projected debt applies only if you select Add to Debt.
+                    </small>
+                </div>
+            {% endif %}
         </aside>
 
     </div>

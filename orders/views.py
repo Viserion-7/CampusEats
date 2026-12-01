@@ -12,6 +12,7 @@ from payments.models import Payment
 from .services import create_order, update_order_status, verify_pickup_token
 from .models import Order
 from payments.services import verify_payment
+from debts.services import get_outstanding_balance
 
 @role_required(User.Role.CUSTOMER)
 def add_to_cart(request, item_id):
@@ -113,12 +114,28 @@ def cart_view(request):
 
         total += subtotal
 
+    current_debt = Decimal("0.00")
+    projected_debt = Decimal("0.00")
+    restaurant = None
+
+    if items:
+        restaurant = items[0]["item"].restaurant
+
+        current_debt = get_outstanding_balance(
+            student=request.user,
+            restaurant=restaurant
+        )
+
+        projected_debt = current_debt + total
     return render(
         request,
         'customer/cart.html',
         {
             'items': items,
-            'total': total
+            'total': total,
+            'restaurant': restaurant,
+            'current_debt': current_debt,
+            'projected_debt': projected_debt,
         }
     )
 
@@ -236,12 +253,24 @@ def checkout(request):
             messages.error(request, str(error))
             return redirect('cart')
 
+    restaurant = items[0]['item'].restaurant
+
+    current_debt = get_outstanding_balance(
+        student=request.user,
+        restaurant=restaurant
+    )
+
+    projected_debt = current_debt + total
+
     return render(
         request,
         'customer/checkout.html',
         {
             'items': items,
             'total': total,
+            'current_debt': current_debt,
+            'projected_debt': projected_debt,
+            'restaurant': restaurant,
         }
     )
 

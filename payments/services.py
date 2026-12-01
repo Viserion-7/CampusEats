@@ -31,8 +31,13 @@ def verify_payment(order_id, manager):
     if payment.status == Payment.Status.PAID:
         raise ValidationError("This payment has already been verified.")
 
+    if payment.method == Payment.Method.DEBT:
+        raise ValueError(
+            "Debt orders cannot be verified as counter payments."
+        )
+    
     if payment.status != Payment.Status.PENDING:
-        raise ValidationError("This payment cannot be verified.")
+        raise ValidationError("Payment is not pending.")
 
     if payment.method == Payment.Method.ONLINE:
         raise ValidationError(

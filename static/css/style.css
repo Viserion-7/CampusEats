@@ -2798,3 +2798,37 @@ tr:last-child td {
         grid-template-columns: 1fr;
     }
 }
+
+.checkout-debt-summary {
+    margin-top: 20px;
+    padding: 18px;
+    border: 1px solid #e5dce0;
+    border-radius: 12px;
+    background: #faf7f8;
+}
+
+.checkout-debt-summary h3 {
+    margin: 0 0 14px;
+    font-size: 16px;
+}
+
+.checkout-debt-summary > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.checkout-debt-summary .checkout-debt-projected {
+    padding-top: 12px;
+    border-top: 1px solid #e5dce0;
+    font-weight: 700;
+}
+
+.checkout-debt-summary small {
+    display: block;
+    margin-top: 8px;
+    color: #777;
+    line-height: 1.5;
+}

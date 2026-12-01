@@ -93,7 +93,31 @@
                     <span>Total Amount</span>
                     <strong>₹{{ total }}</strong>
                 </div>
+                
+                {% if current_debt > 0 %}
+                    <div class="checkout-debt-summary">
+                        <h3>Outstanding Debt</h3>
 
+                        <div>
+                            <span>Existing Debt</span>
+                            <strong>₹{{ current_debt|floatformat:2 }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Current Cart</span>
+                            <strong>₹{{ total|floatformat:2 }}</strong>
+                        </div>
+
+                        <div class="checkout-debt-projected">
+                            <span>Projected Debt</span>
+                            <strong>₹{{ projected_debt|floatformat:2 }}</strong>
+                        </div>
+
+                        <small>
+                            Applies only if you select Add to Debt at checkout.
+                        </small>
+                    </div>
+                {% endif %}
                 <a href="{% url 'checkout' %}" class="cart-checkout-btn">
                     Proceed to Checkout
                     <span>→</span>

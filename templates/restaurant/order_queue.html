@@ -53,8 +53,13 @@
 
                 <div class="queue-payment">
                     <span>{{ order.payment.get_method_display }}</span>
+
                     <span class="payment-status">
-                        {{ order.payment.get_status_display }}
+                        {% if order.payment.method == "DEBT" %}
+                            Added to Debt
+                        {% else %}
+                            {{ order.payment.get_status_display }}
+                        {% endif %}
                     </span>
                 </div>
 
@@ -104,7 +109,7 @@
 
                     {% elif order.status == "READY" %}
 
-                        {% if order.payment.status == "PENDING" %}
+                        {% if order.payment.status == "PENDING" and order.payment.method != "DEBT" %}
                             <form method="POST"
                                   action="{% url 'manager_verify_payment' order.id %}">
                                 {% csrf_token %}
