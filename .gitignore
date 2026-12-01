@@ -19,6 +19,8 @@ local_settings.py
 *.pot
 media/
 staticfiles/
+*.sqlite3
+db.sqlite3
 
 # Testing and coverage
 .coverage
