@@ -15,8 +15,8 @@ urlpatterns = [
     ),
     
     path(
-        'manage/toggle/<int:item_id>/',
-        views.toggle_item_availability,
-        name='toggle_item_availability'
+        'manage/stock/<int:item_id>/',
+        views.update_item_stock,
+        name='update_item_stock'
     ),
 ]

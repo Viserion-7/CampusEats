@@ -2982,3 +2982,196 @@ tr:last-child td {
         padding: 12px;
     }
 }
+
+.manager-stock-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    margin-top: 14px;
+}
+
+.manager-stock-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.manager-stock-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.manager-stock-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.manager-stock-form > div {
+    flex: 1;
+    min-width: 110px;
+}
+
+.manager-stock-form label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.manager-stock-form input {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #d5d5d5;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.manager-stock-form button {
+    min-height: 38px;
+}
+
+@media (max-width: 600px) {
+    .manager-stock-status {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .manager-stock-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .manager-stock-form > div {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   COMPACT MANAGER MENU LAYOUT
+========================================= */
+
+.manager-menu-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.manager-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.manager-menu-card {
+    padding: 16px;
+    min-width: 0;
+}
+
+.manager-menu-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.manager-menu-image,
+.manager-menu-placeholder {
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.manager-menu-details h3 {
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+
+.manager-menu-details p {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.manager-menu-details strong {
+    font-size: 15px;
+}
+
+.manager-menu-footer {
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+.manager-stock-controls {
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.manager-stock-status {
+    font-size: 13px;
+}
+
+.manager-stock-quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.manager-stock-quick-actions form {
+    min-width: 0;
+}
+
+.manager-stock-quick-actions button {
+    width: 100%;
+    padding: 9px 6px;
+    font-size: 12px;
+    white-space: normal;
+}
+
+.manager-stock-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 10px;
+}
+
+.manager-stock-form > div {
+    min-width: 0;
+}
+
+.manager-stock-form label {
+    font-size: 11px;
+}
+
+.manager-stock-form input {
+    padding: 8px;
+    font-size: 13px;
+}
+
+.manager-stock-form button {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 9px;
+    font-size: 13px;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+    .manager-menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+    .manager-menu-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -34,7 +34,10 @@
                         <a href="{% url 'my_debt' %}">My Debt</a>
 
                     {% elif user.role == 'RESTAURANT_MANAGER' %}
+                    <a href="{% url 'manager_menu' %}" > Manage Menu </a>
                         <a href="{% url 'manager_debts' %}">Student Debts</a>
+                        <a href="{% url 'manager_order_queue' %}"> Manage Orders</a>
+
                     {% elif user.role == 'CAMPUS_ADMIN' %}
                     <a href="{% url 'admin_debts' %}">Campus Debts</a>
                     {% endif %}

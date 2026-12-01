@@ -43,30 +43,84 @@
 
                 <div class="manager-menu-footer">
 
-                    {% if item.is_available %}
-                        <span class="manager-availability available">
-                            Available
-                        </span>
-                    {% else %}
-                        <span class="manager-availability unavailable">
-                            Out of Stock
-                        </span>
-                    {% endif %}
-
-                    <form method="POST"
-                          action="{% url 'toggle_item_availability' item.id %}">
-                        {% csrf_token %}
-
-                        {% if item.is_available %}
-                            <button type="submit" class="manager-toggle-btn mark-unavailable">
-                                Mark Out of Stock
-                            </button>
+                    <div class="manager-stock-status">
+                        {% if item.inventory.quantity > 0 %}
+                            <span class="manager-availability available">
+                                Available
+                            </span>
                         {% else %}
-                            <button type="submit" class="manager-toggle-btn mark-available">
-                                Mark Available
-                            </button>
+                            <span class="manager-availability unavailable">
+                                Out of Stock
+                            </span>
                         {% endif %}
-                    </form>
+
+                        <span>
+                            {{ item.inventory.quantity }} units available
+                        </span>
+                    </div>
+
+                    <div class="manager-stock-controls">
+
+                        <!-- Quick stock controls -->
+                        <div class="manager-stock-quick-actions">
+
+                            <form method="POST"
+                                action="{% url 'update_item_stock' item.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="zero">
+
+                                <button type="submit"
+                                        class="manager-toggle-btn mark-unavailable">
+                                    Mark Out of Stock
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                action="{% url 'update_item_stock' item.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="restock">
+
+                                <button type="submit"
+                                        class="manager-toggle-btn mark-available">
+                                    Restock ({{ item.inventory.daily_stock_quantity }})
+                                </button>
+                            </form>
+
+                        </div>
+
+                        <!-- Manual stock control -->
+                        <form method="POST"
+                            action="{% url 'update_item_stock' item.id %}"
+                            class="manager-stock-form">
+
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save">
+
+                            <div>
+                                <label>Current Stock</label>
+                                <input type="number"
+                                    name="quantity"
+                                    min="0"
+                                    value="{{ item.inventory.quantity }}"
+                                    required>
+                            </div>
+
+                            <div>
+                                <label>Daily Opening Stock</label>
+                                <input type="number"
+                                    name="daily_stock_quantity"
+                                    min="0"
+                                    value="{{ item.inventory.daily_stock_quantity }}"
+                                    required>
+                            </div>
+
+                            <button type="submit" class="manager-toggle-btn">
+                                Save Stock
+                            </button>
+
+                        </form>
+
+                    </div>
 
                 </div>
 

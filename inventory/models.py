@@ -13,6 +13,10 @@ class Inventory(models.Model):
 
     quantity = models.PositiveIntegerField(default=0)
 
+    daily_stock_quantity = models.PositiveIntegerField(default=100)
+
+    last_daily_reset_date = models.DateField(null=True, blank=True)
+
     low_stock_threshold = models.PositiveIntegerField(default=5)
 
     updated_at = models.DateTimeField(auto_now=True)
@@ -32,6 +36,7 @@ class InventoryMovement(models.Model):
         ORDER = 'ORDER', 'Order Consumption'
         RESTORE = 'RESTORE', 'Cancellation Restore'
         ADJUSTMENT = 'ADJUSTMENT', 'Manual Adjustment'
+        DAILY_RESET = 'DAILY_RESET', 'Daily Stock Reset'
 
     menu_item = models.ForeignKey(
         MenuItem,

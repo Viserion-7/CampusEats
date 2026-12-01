@@ -1,9 +1,11 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.views.decorators.http import require_POST
+from django.db import transaction
 
 from accounts.decorators import role_required
 from accounts.models import User
+from inventory.models import Inventory, InventoryMovement
 from restaurants.models import Restaurant
 from .models import MenuItem
 
@@ -33,7 +35,6 @@ def restaurant_menu(request, restaurant_id):
 
 @role_required(User.Role.RESTAURANT_MANAGER)
 def manager_menu(request):
-
     restaurant = get_object_or_404(
         Restaurant,
         manager=request.user,
@@ -42,7 +43,15 @@ def manager_menu(request):
 
     menu_items = MenuItem.objects.filter(
         restaurant=restaurant
-    ).select_related('category').order_by('category__name', 'name')
+    ).select_related('category').order_by(
+        'category__name', 'name'
+    )
+
+    for item in menu_items:
+        inventory, _ = Inventory.objects.get_or_create(
+            menu_item=item
+        )
+        item.inventory = inventory
 
     return render(
         request,
@@ -56,8 +65,7 @@ def manager_menu(request):
 
 @role_required(User.Role.RESTAURANT_MANAGER)
 @require_POST
-def toggle_item_availability(request, item_id):
-
+def update_item_stock(request, item_id):
     restaurant = get_object_or_404(
         Restaurant,
         manager=request.user,
@@ -70,12 +78,68 @@ def toggle_item_availability(request, item_id):
         restaurant=restaurant
     )
 
-    item.is_available = not item.is_available
-    item.save(update_fields=['is_available'])
+    action = request.POST.get('action')
 
-    if item.is_available:
-        messages.success(request, f'{item.name} is now available.')
-    else:
-        messages.success(request, f'{item.name} is now marked out of stock.')
+    try:
+        with transaction.atomic():
+            inventory, _ = Inventory.objects.get_or_create(
+                menu_item=item
+            )
+
+            old_quantity = inventory.quantity
+
+            if action == 'zero':
+                new_quantity = 0
+                movement_type = InventoryMovement.MovementType.ADJUSTMENT
+
+            elif action == 'restock':
+                new_quantity = inventory.daily_stock_quantity
+                movement_type = InventoryMovement.MovementType.RESTOCK
+
+            elif action == 'save':
+                new_quantity = int(request.POST.get('quantity', ''))
+                daily_quantity = int(
+                    request.POST.get('daily_stock_quantity', '')
+                )
+
+                if new_quantity < 0 or daily_quantity < 0:
+                    raise ValueError
+
+                inventory.daily_stock_quantity = daily_quantity
+                movement_type = InventoryMovement.MovementType.ADJUSTMENT
+
+            else:
+                messages.error(request, 'Invalid stock action.')
+                return redirect('manager_menu')
+
+            difference = new_quantity - old_quantity
+
+            inventory.quantity = new_quantity
+            inventory.save()
+
+            item.is_available = new_quantity > 0
+            item.save(update_fields=['is_available'])
+
+            if difference != 0:
+                InventoryMovement.objects.create(
+                    menu_item=item,
+                    movement_type=movement_type,
+                    quantity_change=difference,
+                    balance_after=new_quantity,
+                    changed_by=request.user,
+                    note='Manager stock update'
+                )
+
+    except (ValueError, TypeError):
+        messages.error(
+            request,
+            'Please enter valid non-negative stock quantities.'
+        )
+        return redirect('manager_menu')
+
+    messages.success(
+        request,
+        f'{item.name} stock updated to {new_quantity}.'
+    )
 
     return redirect('manager_menu')
