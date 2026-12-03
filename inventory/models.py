@@ -11,7 +11,7 @@ class Inventory(models.Model):
         related_name='inventory'
     )
 
-    quantity = models.PositiveIntegerField(default=0)
+    quantity = models.PositiveIntegerField(default=50)
 
     daily_stock_quantity = models.PositiveIntegerField(default=100)
 
