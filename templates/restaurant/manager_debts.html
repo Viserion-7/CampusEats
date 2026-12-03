@@ -1,27 +1,36 @@
 
 {% extends "base.html" %}
 
+{% block title %}Manage Credit | CampusEats{% endblock %}
+
 {% block content %}
-<div class="page-container">
-    <div class="page-header">
-        <h1>Student Debts</h1>
+
+<div class="manager-menu-page">
+
+    <section class="manager-welcome">
+
+        <div>
+            <span class="eyebrow">RESTAURANT OPERATIONS</span>
+        <h1>Student Credits</h1>
         <p>View outstanding student balances for your restaurant.</p>
-    </div>
+        </div>
 
+        <a href="{% url 'restaurant_dashboard' %}" class="button">
+            Back to Dashboard
+        </a>
+    </section>
     <section class="debt-section">
-        <form method="GET" class="debt-search-form">
+        <div class="debt-search-form">
             <input
-                type="text"
-                name="q"
-                value="{{ search_query }}"
-                placeholder="Search by roll number or student name"
+                type="search"
+                id="managerDebtSearch"
+                placeholder="Search by roll number or student name..."
+                data-instant-search
+                data-target="#managerDebtResults"
+                data-empty-message="#managerDebtNoResults"
+                autocomplete="off"
             >
-            <button type="submit">Search</button>
-
-            {% if search_query %}
-                <a href="{% url 'manager_debts' %}">Clear</a>
-            {% endif %}
-        </form>
+        </div>
     </section>
 
     <section class="debt-section">
@@ -38,9 +47,10 @@
                             <th>Outstanding</th>
                         </tr>
                     </thead>
-                    <tbody>
+
+                    <tbody id="managerDebtResults">
                         {% for account in accounts %}
-                            <tr>
+                            <tr data-search-item>
                                 <td>
                                     {% if account.student.student_id %}
                                         <a href="{% url 'manager_student_debt' account.student.student_id %}">
@@ -50,6 +60,7 @@
                                         {{ account.student.get_full_name|default:account.student.username }}
                                     {% endif %}
                                 </td>
+
                                 <td>{{ account.student.student_id|default:"-" }}</td>
                                 <td>{{ account.restaurant.name }}</td>
                                 <td>
@@ -62,14 +73,13 @@
                     </tbody>
                 </table>
             </div>
-        {% else %}
-            <p>
-                {% if search_query %}
-                    No outstanding debts found for "{{ search_query }}".
-                {% else %}
-                    No students currently have outstanding debt at your restaurant.
-                {% endif %}
+
+            <p id="managerDebtNoResults" hidden>
+                No matching students found.
             </p>
+
+        {% else %}
+            <p>No students currently have outstanding debt at your restaurant.</p>
         {% endif %}
     </section>
 </div>

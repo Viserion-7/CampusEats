@@ -5,19 +5,19 @@
 <div class="page-container">
 
     <div class="page-header">
-        <h1>{{ restaurant.name }} - Debt Overview</h1>
-        <p>Student-wise outstanding debt for this restaurant.</p>
+        <h1>{{ restaurant.name }} - Credit Overview</h1>
+        <p>Student-wise outstanding credit for this restaurant.</p>
     </div>
 
     <section class="debt-overview">
         <div class="debt-total-card">
-            <span>Total Outstanding Debt</span>
+            <span>Total Outstanding Credit</span>
             <h2>₹{{ total_outstanding|floatformat:2 }}</h2>
         </div>
     </section>
 
     <section class="debt-section">
-        <h2>Students with Outstanding Debt</h2>
+        <h2>Students with Outstanding Credit</h2>
 
         {% if accounts %}
             <div class="table-responsive">
@@ -48,12 +48,12 @@
                 </table>
             </div>
         {% else %}
-            <p>No students have outstanding debt at this restaurant.</p>
+            <p>No students have outstanding credit at this restaurant.</p>
         {% endif %}
     </section>
 
     <a href="{% url 'admin_debts' %}" class="btn btn-secondary">
-        Back to Campus Debt Overview
+        Back to Campus Credit Overview
     </a>
 
 </div>

@@ -1,39 +1,43 @@
-
 {% extends "base.html" %}
 
 {% block content %}
 <div class="page-container">
 
-    <div class="page-header">
-        <h1>Campus Debt Overview</h1>
-        <p>Monitor outstanding student debt across all campus restaurants.</p>
-    </div>
+    <section class="manager-welcome">
+        <div>
+            <span class="eyebrow">CAMPUS MANAGEMENT</span>
+            <h1>Campus Credit Overview</h1>
+            <p>Monitor outstanding student credit across all campus restaurants.</p>
+        </div>
+
+        <a href="{% url 'campus_dashboard' %}" class="button">
+            Back to Dashboard
+        </a>
+    </section>
 
     <section class="debt-overview">
         <div class="debt-total-card">
-            <span>Total Campus Outstanding Debt</span>
+            <span>Total Campus Outstanding Credit</span>
             <h2>₹{{ total_outstanding|floatformat:2 }}</h2>
         </div>
     </section>
 
     <section class="debt-section">
-        <form method="GET" class="debt-search-form">
+        <div class="debt-search-form">
             <input
-                type="text"
-                name="q"
-                value="{{ search_query }}"
-                placeholder="Search by student roll number or name"
+                type="search"
+                id="adminDebtSearch"
+                placeholder="Search by student roll number or name..."
+                data-instant-search
+                data-target="#adminDebtResults"
+                data-empty-message="#adminDebtNoResults"
+                autocomplete="off"
             >
-            <button type="submit">Search</button>
-
-            {% if search_query %}
-                <a href="{% url 'admin_debts' %}">Clear</a>
-            {% endif %}
-        </form>
+        </div>
     </section>
 
     <section class="debt-section">
-        <h2>Outstanding Debt Records</h2>
+        <h2>Outstanding Credit Records</h2>
 
         {% if accounts %}
             <div class="table-responsive">
@@ -47,20 +51,23 @@
                         </tr>
                     </thead>
 
-                    <tbody>
+                    <tbody id="adminDebtResults">
                         {% for account in accounts %}
-                            <tr>
+                            <tr data-search-item>
                                 <td>
                                     <a href="{% url 'admin_student_debt' account.student.student_id %}">
                                         {{ account.student.get_full_name|default:account.student.username }}
                                     </a>
                                 </td>
+
                                 <td>{{ account.student.student_id|default:"-" }}</td>
+
                                 <td>
                                     <a href="{% url 'admin_restaurant_debt' account.restaurant.id %}">
                                         {{ account.restaurant.name }}
                                     </a>
                                 </td>
+
                                 <td>
                                     <strong>
                                         ₹{{ account.balance|floatformat:2 }}
@@ -71,14 +78,13 @@
                     </tbody>
                 </table>
             </div>
-        {% else %}
-            <p>
-                {% if search_query %}
-                    No outstanding debts found for "{{ search_query }}".
-                {% else %}
-                    No outstanding student debts across campus.
-                {% endif %}
+
+            <p id="adminDebtNoResults" hidden>
+                No matching credit records found.
             </p>
+
+        {% else %}
+            <p>No outstanding student credits across campus.</p>
         {% endif %}
     </section>
 

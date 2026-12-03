@@ -37,23 +37,23 @@
                 {{ menu_items|length }} items
             </span>
         </div>
+        
+        <div class="menu-search-wrapper">
+            <input
+                type="search"
+                placeholder="Search food items..."
+                data-instant-search
+                data-target="#customerMenuResults"
+                data-empty-message="#customerMenuNoResults"
+                autocomplete="off"
+            >
+        </div>
 
-        <div class="menu-grid customer-menu-grid">
+        <div class="menu-grid customer-menu-grid" id="customerMenuResults">
 
             {% for item in menu_items %}
 
-            <article class="menu-card customer-menu-card">
-
-                <div class="menu-item-image">
-                    {% if item.image %}
-                        <img src="{{ item.image.url }}"
-                             alt="{{ item.name }}">
-                    {% else %}
-                        <div class="menu-image-placeholder">
-                            <span>CampusEats</span>
-                        </div>
-                    {% endif %}
-                </div>
+            <article class="menu-card customer-menu-card" data-search-item>
 
                 <div class="menu-item-content">
 
@@ -104,6 +104,9 @@
             {% endfor %}
 
         </div>
+        <p id="customerMenuNoResults" hidden>
+            No matching food items found.
+        </p>
 
     </section>
 

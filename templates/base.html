@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}CampusEats | IIM Raipur{% endblock %}</title>
+    <title>{% block title %}IIM Raipur | CampusEats{% endblock %}</title>
 
     {% load static %}
-
+    <link rel="icon" type="image/png" href="{% static 'favicon.ico' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -31,15 +31,15 @@
                         <a href="{% url 'restaurant_list' %}">Restaurants</a>
                         <a href="{% url 'cart' %}">Cart</a>
                         <a href="{% url 'my_orders' %}">My Orders</a>
-                        <a href="{% url 'my_debt' %}">My Debt</a>
+                        <a href="{% url 'my_debt' %}">My Credit</a>
 
                     {% elif user.role == 'RESTAURANT_MANAGER' %}
                     <a href="{% url 'manager_menu' %}" > Manage Menu </a>
-                        <a href="{% url 'manager_debts' %}">Student Debts</a>
+                        <a href="{% url 'manager_debts' %}">Student Credits</a>
                         <a href="{% url 'manager_order_queue' %}"> Manage Orders</a>
 
                     {% elif user.role == 'CAMPUS_ADMIN' %}
-                    <a href="{% url 'admin_debts' %}">Campus Debts</a>
+                    <a href="{% url 'admin_debts' %}">Campus Credits</a>
                     {% endif %}
                 </nav>
 
@@ -78,6 +78,6 @@
     <footer class="site-footer">
         <p>CampusEats · IIM Raipur</p>
     </footer>
-
+<script src="{% static 'js/instant-search.js' %}"></script>
 </body>
 </html>

@@ -20,10 +20,21 @@
         </a>
     </section>
 
-    <div class="manager-menu-grid">
+    <div class="menu-search-wrapper">
+        <input
+            type="search"
+            placeholder="Search menu items..."
+            data-instant-search
+            data-target="#managerMenuResults"
+            data-empty-message="#managerMenuNoResults"
+            autocomplete="off"
+        >
+    </div>
+
+    <div class="manager-menu-grid"id="managerMenuResults">
 
         {% for item in menu_items %}
-            <div class="manager-menu-card">
+            <div class="manager-menu-card" data-search-item>
 
                 <div class="manager-menu-info">
                     {% if item.image %}
@@ -131,5 +142,8 @@
         {% endfor %}
 
     </div>
+    <p id="managerMenuNoResults" hidden>
+        No matching menu items found.
+    </p>
 </div>
 {% endblock %}

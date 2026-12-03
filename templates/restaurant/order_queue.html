@@ -6,14 +6,18 @@
 {% block content %}
 <div class="manager-queue">
 
-    <div class="queue-heading">
+    <section class="manager-welcome">
+        
         <div>
-            <p class="queue-eyebrow">RESTAURANT OPERATIONS</p>
+            <span class="eyebrow">RESTAURANT OPERATIONS</span>
             <h1>Order Queue</h1>
-            <p>Manage incoming orders and fulfilment.</p>
+            <p>Manage incoming orders and fulfilment. {{ orders|length }} Orders</p>
         </div>
-        <span class="queue-count">{{ orders|length }} Orders</span>
-    </div>
+
+        <a href="{% url 'restaurant_dashboard' %}" class="button">
+            Back to Dashboard
+        </a>
+    </section>
 
     <div class="queue-grid">
 
@@ -56,7 +60,7 @@
 
                     <span class="payment-status">
                         {% if order.payment.method == "DEBT" %}
-                            Added to Debt
+                            Added to Credit
                         {% else %}
                             {{ order.payment.get_status_display }}
                         {% endif %}

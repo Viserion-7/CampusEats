@@ -31,4 +31,20 @@ document.addEventListener("DOMContentLoaded", function () {
         input.addEventListener("input", filterItems);
         filterItems();
     });
+    // Preserve menu scroll position after Add to Cart
+    const savedScroll = sessionStorage.getItem("menuScrollPosition");
+
+    if (savedScroll !== null) {
+        window.scrollTo(0, parseInt(savedScroll, 10));
+        sessionStorage.removeItem("menuScrollPosition");
+    }
+
+    document.querySelectorAll(".add-cart-form").forEach(function (form) {
+        form.addEventListener("submit", function () {
+            sessionStorage.setItem(
+                "menuScrollPosition",
+                window.scrollY
+            );
+        });
+    });
 });

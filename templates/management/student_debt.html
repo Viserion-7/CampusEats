@@ -5,8 +5,8 @@
 <div class="page-container">
 
     <div class="page-header">
-        <h1>Student Debt Profile</h1>
-        <p>Complete debt overview across campus restaurants.</p>
+        <h1>Student Credit Profile</h1>
+        <p>Complete credit overview across campus restaurants.</p>
     </div>
 
     <section class="debt-overview">
@@ -17,7 +17,7 @@
         </div>
 
         <div class="debt-total-card">
-            <span>Total Outstanding Debt</span>
+            <span>Total Outstanding Credit</span>
             <h2>₹{{ total_outstanding|floatformat:2 }}</h2>
         </div>
     </section>
@@ -37,7 +37,7 @@
                 {% endfor %}
             </div>
         {% else %}
-            <p>This student has no outstanding debt across campus.</p>
+            <p>This student has no outstanding credit across campus.</p>
         {% endif %}
     </section>
 
@@ -95,12 +95,12 @@
                 </table>
             </div>
         {% else %}
-            <p>No debt transactions found.</p>
+            <p>No credit transactions found.</p>
         {% endif %}
     </section>
 
     <a href="{% url 'admin_debts' %}" class="btn btn-secondary">
-        Back to Campus Debt Overview
+        Back to Campus Credit Overview
     </a>
 
 </div>

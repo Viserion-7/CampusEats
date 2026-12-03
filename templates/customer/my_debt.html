@@ -1,16 +1,21 @@
 
 {% extends "base.html" %}
 
-{% block title %}My Debt | CampusEats{% endblock %}
+{% block title %}My Credit | CampusEats{% endblock %}
 
 {% block content %}
-<div class="debt-page">
+<div class="manager-menu-page">
+    <section class="manager-welcome" style="margin-bottom: 0px;">
+        <div class="debt-heading">
+            <span class="debt-eyebrow">YOUR CREDIT</span>
+            <h1>My Credit</h1>
+            <p>Keep track of your campus food credit and repayment history.</p>
+        </div>
 
-    <div class="debt-heading">
-        <span class="debt-eyebrow">CAMPUS EATS · STUDENT ACCOUNT</span>
-        <h1>My Debt</h1>
-        <p>Keep track of your campus food credit and repayment history.</p>
-    </div>
+        <a href="{% url 'restaurant_list' %}" class="button">
+            Back to Dashboard
+        </a>
+    </section>
 
     <!-- Total outstanding -->
     <section class="debt-total-card">
@@ -38,7 +43,7 @@
         {% else %}
             <div class="debt-empty">
                 <h3>You're all settled!</h3>
-                <p>You have no outstanding debt at any campus restaurant.</p>
+                <p>You have no outstanding credit at any campus restaurant.</p>
             </div>
         {% endif %}
     </section>
@@ -47,7 +52,7 @@
     <section class="debt-section">
         <div class="debt-section-heading">
             <h2>Transaction History</h2>
-            <p>A complete record of your debt additions, repayments and reversals.</p>
+            <p>A complete record of your credit additions, repayments and reversals.</p>
         </div>
 
         {% if transactions %}
@@ -104,7 +109,7 @@
             </div>
         {% else %}
             <div class="debt-empty">
-                <p>No debt transactions found.</p>
+                <p>No credit transactions found.</p>
             </div>
         {% endif %}
     </section>

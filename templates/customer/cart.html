@@ -5,18 +5,17 @@
 
 {% block content %}
 <div class="cart-page">
-
-    <div class="cart-heading">
-        <div>
-            <p class="cart-eyebrow">YOUR SELECTION</p>
+    <section class="manager-welcome" style="margin-bottom: 0px;">
+        <div class="debt-heading">
+            <span class="debt-eyebrow">YOUR SELECTION </span>
             <h1>Your Cart</h1>
             <p>Review your items before placing your order.</p>
         </div>
 
-        <a href="{% url 'restaurant_list' %}" class="cart-continue">
+        <a href="{% url 'restaurant_list' %}" class="button">
             Continue Shopping
         </a>
-    </div>
+    </section>
 
     {% if items %}
         <div class="cart-layout">
@@ -96,10 +95,10 @@
                 
                 {% if current_debt > 0 %}
                     <div class="checkout-debt-summary">
-                        <h3>Outstanding Debt</h3>
+                        <h3>Outstanding Credit</h3>
 
                         <div>
-                            <span>Existing Debt</span>
+                            <span>Existing Credit</span>
                             <strong>₹{{ current_debt|floatformat:2 }}</strong>
                         </div>
 
@@ -109,12 +108,12 @@
                         </div>
 
                         <div class="checkout-debt-projected">
-                            <span>Projected Debt</span>
+                            <span>Projected Credit</span>
                             <strong>₹{{ projected_debt|floatformat:2 }}</strong>
                         </div>
 
                         <small>
-                            Applies only if you select Add to Debt at checkout.
+                            Applies only if you select Add to Credit at checkout.
                         </small>
                     </div>
                 {% endif %}
