@@ -17,6 +17,7 @@ local_settings.py
 # Django database, logs, and media
 *.log
 *.pot
+*.zip
 media/
 staticfiles/
 *.sqlite3
