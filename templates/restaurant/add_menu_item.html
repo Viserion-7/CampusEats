@@ -1,0 +1,91 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Menu Item | CampusEats{% endblock %}
+
+{% block content %}
+<div class="manager-menu-page">
+
+    <section class="manager-welcome">
+        <div>
+            <span class="eyebrow">RESTAURANT OPERATIONS</span>
+            <h1>Add Menu Item</h1>
+            <p>{{ restaurant.name }} · Create a new menu item</p>
+        </div>
+
+        <a href="{% url 'manager_menu' %}" class="button">
+            Back to Manage Menu
+        </a>
+    </section>
+
+    <div class="form-container">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error-message">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Item Name *</label>
+                {{ form.name }}
+                {{ form.name.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Description (Optional)</label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.category.id_for_label }}">
+                    Existing Category (Optional)
+                </label>
+                {{ form.category }}
+                {{ form.category.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.new_category.id_for_label }}">
+                    Or Create New Category
+                </label>
+                {{ form.new_category }}
+                {{ form.new_category.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.price.id_for_label }}">Price (₹) *</label>
+                {{ form.price }}
+                {{ form.price.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.image.id_for_label }}">Item Image (Optional)</label>
+                {{ form.image }}
+                {{ form.image.errors }}
+            </div>
+
+            <h3>Inventory Setup</h3>
+
+            <div class="form-group">
+                <label for="{{ form.initial_stock.id_for_label }}">Initial Stock *</label>
+                {{ form.initial_stock }}
+                {{ form.initial_stock.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.daily_stock_quantity.id_for_label }}">Daily Opening Stock *</label>
+                {{ form.daily_stock_quantity }}
+                {{ form.daily_stock_quantity.errors }}
+            </div>
+
+            <button type="submit" class="button">
+                Add Menu Item
+            </button>
+
+        </form>
+    </div>
+
+</div>
+{% endblock %}

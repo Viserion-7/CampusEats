@@ -7,8 +7,8 @@ from accounts.decorators import role_required
 from accounts.models import User
 from inventory.models import Inventory, InventoryMovement
 from restaurants.models import Restaurant
-from .models import MenuItem
-
+from .models import MenuItem, MenuCategory
+from .forms import MenuItemForm
 
 @role_required(User.Role.CUSTOMER)
 def restaurant_menu(request, restaurant_id):
@@ -62,6 +62,83 @@ def manager_menu(request):
         }
     )
 
+
+@role_required(User.Role.RESTAURANT_MANAGER)
+def add_menu_item(request):
+    restaurant = get_object_or_404(
+        Restaurant,
+        manager=request.user,
+        is_active=True
+    )
+
+    if request.method == 'POST':
+        form = MenuItemForm(
+            request.POST,
+            request.FILES,
+            restaurant=restaurant
+        )
+
+        if form.is_valid():
+            with transaction.atomic():
+                # Select an existing category or create a new one
+                category = form.cleaned_data.get('category')
+                new_category = form.cleaned_data.get('new_category', '').strip()
+
+                if new_category:
+                    category = MenuCategory.objects.filter(
+                        restaurant=restaurant,
+                        name__iexact=new_category
+                    ).first()
+
+                    if not category:
+                        category = MenuCategory.objects.create(
+                            restaurant=restaurant,
+                            name=new_category
+                        )
+
+                item = form.save(commit=False)
+                item.restaurant = restaurant
+                item.category = category
+
+                initial_stock = form.cleaned_data['initial_stock']
+                daily_stock = form.cleaned_data['daily_stock_quantity']
+
+                item.is_available = initial_stock > 0
+                item.save()
+
+                Inventory.objects.create(
+                    menu_item=item,
+                    quantity=initial_stock,
+                    daily_stock_quantity=daily_stock
+                )
+
+                if initial_stock > 0:
+                    InventoryMovement.objects.create(
+                        menu_item=item,
+                        movement_type=InventoryMovement.MovementType.RESTOCK,
+                        quantity_change=initial_stock,
+                        balance_after=initial_stock,
+                        changed_by=request.user,
+                        note='Initial stock when menu item was created'
+                    )
+
+            messages.success(
+                request,
+                f'{item.name} added successfully!'
+            )
+            return redirect('manager_menu')
+
+    else:
+        form = MenuItemForm(restaurant=restaurant)
+
+    return render(
+        request,
+        'restaurant/add_menu_item.html',
+        {
+            'form': form,
+            'restaurant': restaurant
+        }
+    )
 
 @role_required(User.Role.RESTAURANT_MANAGER)
 @require_POST

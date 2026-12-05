@@ -15,9 +15,15 @@
             <p>{{ restaurant.name }} · Manage item availability</p>
         </div>
 
-        <a href="{% url 'restaurant_dashboard' %}" class="button">
-            Back to Dashboard
-        </a>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'add_menu_item' %}" class="button">
+                Add New Item
+            </a>
+
+            <a href="{% url 'restaurant_dashboard' %}" class="button">
+                Back to Dashboard
+            </a>
+        </div>
     </section>
 
     <div class="menu-search-wrapper">

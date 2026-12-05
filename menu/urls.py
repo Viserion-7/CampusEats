@@ -19,4 +19,10 @@ urlpatterns = [
         views.update_item_stock,
         name='update_item_stock'
     ),
+
+    path(
+       'manage/add/',
+        views.add_menu_item,
+        name='add_menu_item'
+    ),
 ]
