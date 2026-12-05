@@ -43,14 +43,6 @@
             <div class="manager-menu-card" data-search-item>
 
                 <div class="manager-menu-info">
-                    {% if item.image %}
-                        <img src="{{ item.image.url }}"
-                             alt="{{ item.name }}"
-                             class="manager-menu-image">
-                    {% else %}
-                        <div class="manager-menu-placeholder">Food</div>
-                    {% endif %}
-
                     <div class="manager-menu-details">
                         <h3>{{ item.name }}</h3>
                         <p>{{ item.category.name|default:"Uncategorised" }}</p>
@@ -60,6 +52,12 @@
 
                 <div class="manager-menu-footer">
 
+                    <div class="manager-item-actions">
+                        <a href="{% url 'edit_menu_item' item.id %}"
+                        class="manager-toggle-btn">
+                            Edit Item
+                        </a>
+                    </div>
                     <div class="manager-stock-status">
                         {% if item.inventory.quantity > 0 %}
                             <span class="manager-availability available">

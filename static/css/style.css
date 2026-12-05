@@ -3179,3 +3179,26 @@ tr:last-child td {
         grid-template-columns: 1fr;
     }
 }
+
+.manager-item-actions {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.manager-item-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    background: #800000;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.manager-item-actions a:hover {
+    background: #600000;
+}

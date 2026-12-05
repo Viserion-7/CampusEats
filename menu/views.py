@@ -8,7 +8,7 @@ from accounts.models import User
 from inventory.models import Inventory, InventoryMovement
 from restaurants.models import Restaurant
 from .models import MenuItem, MenuCategory
-from .forms import MenuItemForm
+from .forms import MenuItemForm, MenuItemEditForm
 
 @role_required(User.Role.CUSTOMER)
 def restaurant_menu(request, restaurant_id):
@@ -137,6 +137,74 @@ def add_menu_item(request):
         {
             'form': form,
             'restaurant': restaurant
+        }
+    )
+
+
+@role_required(User.Role.RESTAURANT_MANAGER)
+def edit_menu_item(request, item_id):
+    restaurant = get_object_or_404(
+        Restaurant,
+        manager=request.user,
+        is_active=True
+    )
+
+    item = get_object_or_404(
+        MenuItem,
+        id=item_id,
+        restaurant=restaurant
+    )
+
+    if request.method == 'POST':
+        form = MenuItemEditForm(
+            request.POST,
+            request.FILES,
+            instance=item,
+            restaurant=restaurant
+        )
+
+        if form.is_valid():
+            with transaction.atomic():
+                category = form.cleaned_data.get('category')
+                new_category = form.cleaned_data.get(
+                    'new_category', ''
+                ).strip()
+
+                if new_category:
+                    category = MenuCategory.objects.filter(
+                        restaurant=restaurant,
+                        name__iexact=new_category
+                    ).first()
+
+                    if not category:
+                        category = MenuCategory.objects.create(
+                            restaurant=restaurant,
+                            name=new_category
+                        )
+
+                updated_item = form.save(commit=False)
+                updated_item.category = category
+                updated_item.save()
+
+            messages.success(
+                request,
+                f'{updated_item.name} updated successfully!'
+            )
+            return redirect('manager_menu')
+
+    else:
+        form = MenuItemEditForm(
+            instance=item,
+            restaurant=restaurant
+        )
+
+    return render(
+        request,
+        'restaurant/edit_menu_item.html',
+        {
+            'form': form,
+            'restaurant': restaurant,
+            'item': item
         }
     )
 
